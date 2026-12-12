@@ -1,21 +1,25 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AlertTriangle, Clock } from 'lucide-react';
 import { cn, formatRelativeTime } from '../lib/utils';
 
 export function Countdown({ secondsLeft, isOverdue, isEscalated, className = '' }) {
-  const [timeLeft, setTimeLeft] = useState(secondsLeft);
+  const [timeLeft, setTimeLeft] = useState(() => secondsLeft ?? 0);
+  const [now, setNow] = useState(() => Date.now());
+  const intervalRef = useRef(null);
 
   useEffect(() => {
-    setTimeLeft(secondsLeft);
+    setTimeLeft(secondsLeft ?? 0);
     if (secondsLeft === null || secondsLeft === undefined) return;
 
-    const interval = setInterval(() => {
+    // Update now every second for relative time formatting
+    intervalRef.current = setInterval(() => {
+      setNow(Date.now());
       setTimeLeft((prev) => {
         if (prev === null || prev <= 0) return 0;
         return prev - 1;
       });
     }, 1000);
-    return () => clearInterval(interval);
+    return () => clearInterval(intervalRef.current);
   }, [secondsLeft]);
 
   if (timeLeft === null || timeLeft === undefined) {
@@ -28,6 +32,7 @@ export function Countdown({ secondsLeft, isOverdue, isEscalated, className = '' 
 
   const isCritical = timeLeft <= 0 || (isOverdue !== undefined ? isOverdue : timeLeft <= 0);
   const isWarning = !isCritical && isEscalated;
+  const deadlineISO = timeLeft > 0 ? new Date(now + timeLeft * 1000).toISOString() : new Date(now).toISOString();
 
   return (
     <span
@@ -42,7 +47,7 @@ export function Countdown({ secondsLeft, isOverdue, isEscalated, className = '' 
       )}
     >
       {isCritical ? <AlertTriangle className="w-3 h-3 flex-shrink-0" /> : <Clock className="w-3 h-3 flex-shrink-0" />}
-      {formatRelativeTime(timeLeft > 0 ? new Date(Date.now() + timeLeft * 1000).toISOString() : new Date().toISOString())}
+      {formatRelativeTime(deadlineISO)}
     </span>
   );
 }

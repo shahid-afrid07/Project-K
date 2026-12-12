@@ -44,11 +44,11 @@ export function getUrgencyColor(urgency) {
 
 export function getUrgencyBg(urgency) {
   switch (urgency) {
-    case 'critical': return 'bg-red-50 text-red-700 border-red-200';
-    case 'high': return 'bg-orange-50 text-orange-700 border-orange-200';
-    case 'medium': return 'bg-amber-50 text-amber-700 border-amber-200';
-    case 'low': return 'bg-green-50 text-green-700 border-green-200';
-    default: return 'bg-gray-50 text-gray-700 border-gray-200';
+    case 'critical': return 'bg-red-50 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-200 dark:border-red-700';
+    case 'high': return 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-900/40 dark:text-orange-200 dark:border-orange-700';
+    case 'medium': return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-200 dark:border-amber-700';
+    case 'low': return 'bg-green-50 text-green-800 border-green-200 dark:bg-green-900/40 dark:text-green-200 dark:border-green-700';
+    default: return 'bg-gray-50 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
   }
 }
 
@@ -64,11 +64,11 @@ export function getCategoryColor(category) {
 
 export function getCategoryBg(category) {
   switch (category) {
-    case 'bug': return 'bg-red-50 text-red-700 border-red-200';
-    case 'refund': return 'bg-blue-50 text-blue-700 border-blue-200';
-    case 'inquiry': return 'bg-purple-50 text-purple-700 border-purple-200';
-    case 'spam': return 'bg-gray-50 text-gray-700 border-gray-200';
-    default: return 'bg-gray-50 text-gray-700 border-gray-200';
+    case 'bug': return 'bg-red-50 text-red-800 border-red-200 dark:bg-red-900/40 dark:text-red-200 dark:border-red-700';
+    case 'refund': return 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-900/40 dark:text-blue-200 dark:border-blue-700';
+    case 'inquiry': return 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-900/40 dark:text-purple-200 dark:border-purple-700';
+    case 'spam': return 'bg-gray-100 text-gray-800 border-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600';
+    default: return 'bg-gray-50 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
   }
 }
 
@@ -93,11 +93,11 @@ export function getStatusColor(status) {
 
 export function getStatusBg(status) {
   switch (status) {
-    case 'new': return 'bg-blue-50 text-blue-700 border-blue-200';
-    case 'draft_ready': return 'bg-purple-50 text-purple-700 border-purple-200';
-    case 'ticket_created': return 'bg-amber-50 text-amber-700 border-amber-200';
-    case 'resolved': return 'bg-green-50 text-green-700 border-green-200';
-    default: return 'bg-gray-50 text-gray-700 border-gray-200';
+    case 'new': return 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-900/40 dark:text-blue-200 dark:border-blue-700';
+    case 'draft_ready': return 'bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-900/40 dark:text-purple-200 dark:border-purple-700';
+    case 'ticket_created': return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/40 dark:text-amber-200 dark:border-amber-700';
+    case 'resolved': return 'bg-green-50 text-green-800 border-green-200 dark:bg-green-900/40 dark:text-green-200 dark:border-green-700';
+    default: return 'bg-gray-50 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
   }
 }
 
@@ -109,6 +109,17 @@ export function getTeamColor(team) {
     case 'senior_review': return 'bg-rose-500 text-white';
     case 'none': return 'bg-gray-500 text-white';
     default: return 'bg-gray-500 text-white';
+  }
+}
+
+export function getTeamBg(team) {
+  switch (team) {
+    case 'tech': return 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-200 dark:border-indigo-700';
+    case 'finance': return 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-200 dark:border-emerald-700';
+    case 'support': return 'bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-900/40 dark:text-cyan-200 dark:border-cyan-700';
+    case 'senior_review': return 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-900/40 dark:text-rose-200 dark:border-rose-700';
+    case 'none': return 'bg-gray-100 text-gray-800 border-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600';
+    default: return 'bg-gray-50 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700';
   }
 }
 

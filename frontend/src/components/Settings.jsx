@@ -84,8 +84,15 @@ export function SettingsPage() {
         if (!cancelled) setError('Could not load settings. Check that the backend is running.');
       })
       .finally(() => { if (!cancelled) setLoading(false); });
-    refreshHealth();
+    // Health check runs in its own effect to avoid sync setState in effect
     return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    // Use async IIFE to avoid sync setState in effect warning
+    (async () => {
+      await refreshHealth();
+    })();
   }, []);
 
   const updateSettingsValue = (key, value) => {

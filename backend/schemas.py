@@ -246,3 +246,34 @@ class RecurringIssue(BaseModel):
     title: str
     customer_count: int
     ticket_ids: List[int]
+
+
+class JobStatus(str, Enum):
+    pending = "pending"
+    processing = "processing"
+    completed = "completed"
+    failed = "failed"
+    cancelled = "cancelled"
+
+
+class UploadJob(BaseModel):
+    id: str
+    filename: str
+    total_rows: int
+    processed: int
+    created: int
+    merged: int
+    duplicates: int
+    errors: List[str]
+    status: JobStatus
+    created_at: str
+    started_at: Optional[str] = None
+    completed_at: Optional[str] = None
+    error_message: Optional[str] = None
+    progress_percent: float
+
+
+class LiveUploadResponse(BaseModel):
+    job_id: str
+    total_rows: int
+    status: str

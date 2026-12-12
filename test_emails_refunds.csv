@@ -1,0 +1,11 @@
+sender_name,sender_email,subject,body,received_at
+Alice Cooper,alice.cooper@shop.com,"Refund Request - Order ORD-1001","Item arrived damaged. Order ORD-1001, SKU: WIDGET-001. Requesting full refund of $89.99.",2024-01-16T08:00:00Z
+Bob Builder,bob.builder@construct.net,"Partial Refund for ACC-202","Service was down for 4 hours on Jan 15. Account ACC-202. Requesting 50% credit ($150).",2024-01-16T08:30:00Z
+Carol Danvers,carol.danvers@marvel.org,"Full Refund - Subscription ACCN-555","Cancelled within 14-day window. Account ACCN-555. Charge was $299. Order no. 7890.",2024-01-16T09:00:00Z
+Dave Matthews,dave.matthews@band.com,"Refund for Duplicate Charge ORD-2002","Charged twice for same order ORD-2002. Transactions: ch_111, ch_222. Amount: $450 each.",2024-01-16T09:30:00Z
+Eve Polastri,eve.polastri@spy.gov,"Refund - Service Not Delivered ACC-303","Paid for premium support ACC-303 but never received access. Amount: $1,200.",2024-01-16T10:00:00Z
+Frank Castle,frank.castle@punisher.net,"Urgent Refund - Fraudulent Charge ORD-3003","Did not authorize order ORD-3003 for $3,500. Card was compromised. Need immediate reversal.",2024-01-16T10:30:00Z
+Grace Hopper,grace.hopper@navy.mil,"Refund Request - ACC-404 Billing Error","Billed for account ACC-404 which was closed in December. Charge: $750. Order no. 1122.",2024-01-16T11:00:00Z
+Henry Ford,henry.ford@auto.com,"Partial Refund - Late Delivery ORD-4004","Order ORD-4004 delivered 2 weeks late. Requesting 30% refund ($300).",2024-01-16T11:30:00Z
+Iris West,iris.west@flash.tv,"Refund for Wrong Item ACC-505","Received wrong product for account ACC-505. Ordered Pro plan, got Basic. Difference: $200.",2024-01-16T12:00:00Z
+Jack Ryan,jack.ryan@cia.gov,"High Value Refund - ACCN-999 Enterprise","Enterprise account ACCN-999 cancellation. Contract ended early. Refund: $15,000.",2024-01-16T12:30:00Z

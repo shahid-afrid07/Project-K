@@ -2,9 +2,11 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Optional, List
+import asyncio
 import csv
 import io
 import json
+from io import StringIO
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.encoders import jsonable_encoder
@@ -47,6 +49,10 @@ from ai import (
     chat_about_tickets,
     find_related_emails,
     OLLAMA_MODEL,
+)
+from bulk_processor import (
+    create_job, get_job, list_jobs, update_job, submit_job, cancel_job,
+    process_file_stream, JobStatus, ProcessingJob
 )
 
 engine = get_engine()
@@ -127,8 +133,110 @@ def ingest_single(email: EmailInput, db: Session = Depends(get_db)):
 
 @app.post("/api/emails/upload", response_model=BulkResult, tags=["ingestion"])
 def upload_file(file: UploadFile = File(...), db: Session = Depends(get_db)):
-    """Bulk upload a CSV or JSON file."""
+    """Bulk upload a CSV or JSON file (synchronous, for small files)."""
     return bulk_upload(file, db)
+
+
+# --- Live Bulk Processing (for large files) ---
+
+@app.post("/api/emails/upload/live", tags=["ingestion"])
+async def upload_file_live(file: UploadFile = File(...)):
+    """
+    Start live bulk processing for large files.
+    Returns job ID immediately, use /api/emails/upload/progress/{job_id} for SSE updates.
+    """
+    content = await file.read()
+    filename = file.filename or ""
+
+    if filename.lower().endswith(".csv"):
+        file_type = "csv"
+    elif filename.lower().endswith(".json"):
+        file_type = "json"
+    else:
+        raise HTTPException(status_code=400, detail="Unsupported file format. Use CSV or JSON.")
+
+    # Count rows for progress tracking
+    total_rows = 0
+    try:
+        if file_type == "csv":
+            text = content.decode("utf-8")
+            reader = csv.DictReader(StringIO(text))
+            rows = list(reader)
+            total_rows = len(rows)
+        else:
+            rows = json.loads(content.decode("utf-8"))
+            total_rows = len(rows)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Parse error: {str(e)}")
+
+    if total_rows == 0:
+        raise HTTPException(status_code=400, detail="File contains no data rows")
+
+    # Create job and start background processing
+    job = create_job(filename, total_rows)
+    submit_job(job.id, content, filename, file_type)
+
+    return {"job_id": job.id, "total_rows": total_rows, "status": "started"}
+
+
+@app.get("/api/emails/upload/progress/{job_id}", tags=["ingestion"])
+async def upload_progress(job_id: str):
+    """Server-Sent Events endpoint for live upload progress."""
+    from fastapi.responses import StreamingResponse
+
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    async def event_generator():
+        # Send initial state
+        yield f"data: {json.dumps(job.to_dict())}\n\n"
+
+        # If already completed/failed, return final state
+        if job.status in [JobStatus.COMPLETED, JobStatus.FAILED, JobStatus.CANCELLED]:
+            return
+
+        # Poll for updates - faster polling for responsive UI
+        last_processed = job.processed
+        poll_interval = 0.1  # 100ms for smooth progress
+        while True:
+            await asyncio.sleep(poll_interval)
+            job = get_job(job_id)
+            if not job:
+                break
+
+            # Only send update if progress changed
+            if job.processed != last_processed or job.status in [JobStatus.COMPLETED, JobStatus.FAILED, JobStatus.CANCELLED]:
+                yield f"data: {json.dumps(job.to_dict())}\n\n"
+                last_processed = job.processed
+
+            if job.status in [JobStatus.COMPLETED, JobStatus.FAILED, JobStatus.CANCELLED]:
+                break
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
+@app.get("/api/emails/upload/jobs", tags=["ingestion"])
+def list_upload_jobs():
+    """List all upload jobs."""
+    return [job.to_dict() for job in list_jobs()]
+
+
+@app.get("/api/emails/upload/jobs/{job_id}", tags=["ingestion"])
+def get_upload_job(job_id: str):
+    """Get specific upload job status."""
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return job.to_dict()
+
+
+@app.delete("/api/emails/upload/jobs/{job_id}", tags=["ingestion"])
+def cancel_upload_job(job_id: str):
+    """Cancel a running upload job."""
+    if cancel_job(job_id):
+        return {"message": "Job cancelled"}
+    raise HTTPException(status_code=400, detail="Job not found or cannot be cancelled")
 
 
 @app.post("/api/emails/load-sample", response_model=BulkResult, tags=["ingestion"])

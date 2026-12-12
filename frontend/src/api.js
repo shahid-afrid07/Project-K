@@ -26,6 +26,16 @@ export const uploadFile = (file) => {
   });
 };
 export const loadSample = () => client.post('/emails/load-sample');
+export const uploadFileLive = (file) => {
+  const form = new FormData();
+  form.append('file', file);
+  return client.post('/emails/upload/live', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+export const getUploadJobs = () => client.get('/emails/upload/jobs');
+export const getUploadJob = (jobId) => client.get(`/emails/upload/jobs/${jobId}`);
+export const cancelUploadJob = (jobId) => client.delete(`/emails/upload/jobs/${jobId}`);
 export const generateReplyDraft = (id) => client.post(`/tickets/${id}/reply-draft`);
 export const runSuggestion = (id, action) => client.post(`/tickets/${id}/suggestions/${action}`);
 export const chat = (question, ticket_id) => client.post('/chat', { question, ticket_id });
@@ -40,6 +50,7 @@ export const getRecurringIssues = () => client.get('/analytics/recurring-issues'
 
 const api = {
   health, listTickets, getTicket, updateTicket, ingestEmail, listEmails, uploadFile, loadSample,
+  uploadFileLive, getUploadJobs, getUploadJob, cancelUploadJob,
   generateReplyDraft, runSuggestion, chat, getSla, updateSla, getSettings, updateSettings,
   resetInbox, exportTickets, getMetrics, getRecurringIssues,
 };

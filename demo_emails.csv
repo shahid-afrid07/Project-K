@@ -1,0 +1,15 @@
+sender_name,sender_email,subject,body,received_at
+Ava Morgan,ava.morgan@example.test,Cannot log in to the customer portal,I cannot log in to the customer portal. The password reset link returns an error and our whole team is blocked from accessing invoices.,
+Noah Patel,noah.patel@example.test,Possible security breach on my account,I noticed a security breach: there are sign-ins from a device I do not recognize. Please investigate and secure the account immediately.,
+Mia Chen,mia.chen@example.test,Refund request for order ORD-4521,"I am requesting a refund for order ORD-4521. The item arrived damaged, and I have attached the order details for review.",
+Mia Chen,mia.chen@example.test,Re: Refund request for order ORD-4521,Following up on order ORD-4521. Could you let me know when the refund request will be reviewed?,
+Ethan Brooks,ethan.brooks@example.test,Duplicate test: update my billing address,"Please update the billing address on my account to 18 Pine Street, Springfield. Thank you.",
+Ethan Brooks,ethan.brooks@example.test,Duplicate test: update my billing address,"Please update the billing address on my account to 18 Pine Street, Springfield. Thank you.",
+Zoe Williams,zoe.williams@example.test,"Refund request for $1,250","Please refund the $1,250 payment for my cancelled annual plan. The cancellation confirmation is attached.",
+Leo Garcia,leo.garcia@example.test,Chargeback question on my statement,I see a chargeback entry on my statement and need help understanding the transaction and next steps.,
+Isla Johnson,isla.johnson@example.test,Outage affecting our reports,We are experiencing an outage in the reporting dashboard. Reports have stopped loading for several team members.,
+Oliver Smith,oliver.smith@example.test,How do I change my notification settings?,Could you explain how to turn off weekly product update emails while keeping account security alerts enabled?,
+Spam Example,promo.sender@example.test,You won a prize — claim now,Click here to claim your free prize today. This promotional message is only a test email for spam classification.,
+Amir Khan,amir.khan@example.test,Overdue test: export keeps failing,"The monthly export fails every time I run it, and our team cannot complete the report. Please investigate this recurring error.",2025-01-10T09:00:00Z
+Grace Lee,grace.lee@example.test,Overdue test: refund still missing,My refund for the returned item has not appeared. I returned the package several months ago and need help checking the request.,2025-01-12T14:30:00Z
+Theo Martin,theo.martin@example.test,Where can I find my receipt?,I need a copy of the receipt for my latest purchase. Please let me know where I can download it from my account.,

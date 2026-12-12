@@ -1,0 +1,37 @@
+[
+  {
+    "sender_name": "John Smith",
+    "sender_email": "john.smith@company.com",
+    "subject": "Login Issue - ORD-12345",
+    "body": "Unable to login to my account since this morning. Order ORD-12345 is stuck in processing. Please help!",
+    "received_at": "2024-01-15T08:30:00Z"
+  },
+  {
+    "sender_name": "Sarah Johnson",
+    "sender_email": "sarah.j@enterprise.org",
+    "subject": "API Rate Limit Exceeded",
+    "body": "Our integration is hitting rate limits on the payments API. Getting 429 errors on /api/v2/charges endpoint. This is blocking our checkout flow.",
+    "received_at": "2024-01-15T09:15:00Z"
+  },
+  {
+    "sender_name": "Mike Chen",
+    "sender_email": "mike.chen@startup.io",
+    "subject": "Refund Request for ACC-789",
+    "body": "Need a refund for account ACC-789. The service was not delivered as promised. Amount: $2,500. Order no. 4521.",
+    "received_at": "2024-01-15T10:00:00Z"
+  },
+  {
+    "sender_name": "Emily Davis",
+    "sender_email": "emily.davis@corp.com",
+    "subject": "Critical Bug: Payment Gateway Down",
+    "body": "Payment gateway is completely down. Customers cannot complete purchases. This is a production outage affecting all transactions. URGENT!",
+    "received_at": "2024-01-15T10:30:00Z"
+  },
+  {
+    "sender_name": "David Wilson",
+    "sender_email": "david.w@business.net",
+    "subject": "Inquiry: API Documentation Missing Auth Section",
+    "body": "The API docs at docs.example.com are missing the authentication section. Cannot find how to generate API keys. Please update documentation.",
+    "received_at": "2024-01-15T11:00:00Z"
+  }
+]

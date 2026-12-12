@@ -1,0 +1,16 @@
+sender_name,sender_email,subject,body,received_at
+John Smith,john.smith@company.com,"Login Issue - ORD-12345","Unable to login to my account since this morning. Order ORD-12345 is stuck in processing. Please help!",2024-01-15T08:30:00Z
+Sarah Johnson,sarah.j@enterprise.org,"API Rate Limit Exceeded","Our integration is hitting rate limits on the payments API. Getting 429 errors on /api/v2/charges endpoint. This is blocking our checkout flow.",2024-01-15T09:15:00Z
+Mike Chen,mike.chen@startup.io,"Refund Request for ACC-789","Need a refund for account ACC-789. The service was not delivered as promised. Amount: $2,500. Order no. 4521.",2024-01-15T10:00:00Z
+Emily Davis,emily.davis@corp.com,"Critical Bug: Payment Gateway Down","Payment gateway is completely down. Customers cannot complete purchases. This is a production outage affecting all transactions. URGENT!",2024-01-15T10:30:00Z
+David Wilson,david.w@business.net,"Inquiry: API Documentation Missing Auth Section","The API docs at docs.example.com are missing the authentication section. Cannot find how to generate API keys. Please update documentation.",2024-01-15T11:00:00Z
+Lisa Anderson,lisa.anderson@firm.com,"Follow-up: Login Issue - ORD-12345","Following up on my previous email about order ORD-12345. Still cannot access account. Ticket reference needed.",2024-01-15T11:30:00Z
+James Brown,james.brown@company.org,"Double Charge on Order ORD-9999","Was charged twice for order ORD-9999. Transaction IDs: txn_abc123 and txn_def456. Need one refunded immediately.",2024-01-15T12:00:00Z
+Jennifer Lee,jennifer.lee@enterprise.io,"Security Concern: Phishing Email Received","Received a suspicious email claiming to be from your security team asking for password reset. Link goes to weird domain. Is this legitimate?",2024-01-15T12:30:00Z
+Robert Taylor,robert.taylor@startup.com,"Feature Request: Custom SMTP Support","Would like to configure custom SMTP server for transactional emails. Current provider has delivery issues. Is this on roadmap?",2024-01-15T13:00:00Z
+Amanda White,amanda.white@corp.net,"Bug Report: Mobile App Crashes on iOS 17","Mobile app crashes immediately on launch with iOS 17. Error: NSInvalidArgumentException in AppDelegate. Crash logs attached.",2024-01-15T13:30:00Z
+Christopher Martin,chris.martin@firm.io,"Refund for Cancelled Subscription ACCN-100","Cancelled subscription ACCN-100 last month but was still charged $299. Need refund for the unauthorized charge.",2024-01-15T14:00:00Z
+Jessica Garcia,jessica.garcia@company.com,"Urgent: Database Connection Timeout","Our application is experiencing database connection timeouts. Error: connection timeout after 30s. This started 2 hours ago.",2024-01-15T14:30:00Z
+Daniel Martinez,daniel.martinez@enterprise.org,"Inquiry: Maximum File Upload Size","What is the maximum file upload size for the API? Need to upload 500MB files for our use case.",2024-01-15T15:00:00Z
+Ashley Robinson,ashley.robinson@startup.net,"Complaint: Poor Customer Service","Have been waiting 3 days for a response on ticket #1234. No updates, no communication. This is unacceptable for a paying customer.",2024-01-15T15:30:00Z
+Matthew Clark,matthew.clark@corp.io,"Bug: Export Function Returns Empty CSV","The export to CSV feature returns empty files. Tried multiple formats (CSV, JSON). No data in output despite records existing.",2024-01-15T16:00:00Z

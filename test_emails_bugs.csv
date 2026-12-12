@@ -1,0 +1,11 @@
+sender_name,sender_email,subject,body,received_at
+Dev User,dev.user@techstack.io,"CRITICAL: Production API Returning 500 Errors","All /api/v1/users endpoints returning 500 Internal Server Error. Started 15 min ago. Logs show NullPointerException in UserService.java:245. ORD-5001 affected.",2024-01-17T08:00:00Z
+QA Engineer,qa.engineer@testlab.com,"Bug: Memory Leak in Data Processing Pipeline","Memory usage grows unbounded when processing large datasets (>10k records). Container OOM killed after 2 hours. Order no. 5002.",2024-01-17T08:30:00Z
+Frontend Dev,frontend.dev@uiux.co,"UI Bug: Dashboard Charts Not Rendering on Safari","Recharts components show blank on Safari 17+. Works on Chrome/Firefox. Console: TypeError: undefined is not an object (evaluating 'd3.scaleLinear')",2024-01-17T09:00:00Z
+Backend Dev,backend.dev@serverless.io,"Database Deadlock on Concurrent Transactions","Deadlock detected when multiple services update same account. ACC-606 affected. Retry logic not working. Order ORD-6001.",2024-01-17T09:30:00Z
+Mobile Dev,mobile.dev@appstore.com,"iOS App Crash: EXC_BAD_ACCESS on Launch","App crashes on iOS 17.2 immediately after splash screen. Crashlytics shows EXC_BAD_ACCESS in AppDelegate. Build 2.1.4.",2024-01-17T10:00:00Z
+DevOps Eng,devops.engineer@cloudops.net,"Kubernetes Pods Stuck in CrashLoopBackOff","Payment service pods restarting every 30s. Liveness probe failing. Logs: 'connection refused to redis'. ACC-707 impacted.",2024-01-17T10:30:00Z
+Security Eng,security.engineer@infosec.org,"XSS Vulnerability in Search Endpoint","Reflected XSS in /api/search?q=<script>alert(1)</script>. Sanitization not applied. Reported via bug bounty.",2024-01-17T11:00:00Z
+Data Eng,data.engineer@analytics.io,"ETL Pipeline Failing: Schema Mismatch","BigQuery load job failing: 'field order_id type mismatch'. Expected INT64, got STRING. Order no. 7003.",2024-01-17T11:30:00Z
+API Consumer,api.consumer@partner.com,"Webhook Delivery Failing - 401 Unauthorized","Webhooks to our endpoint returning 401. Signature verification failing. Started yesterday. ACC-808.",2024-01-17T12:00:00Z
+Full Stack,full.stack@devteam.io,"Race Condition in Order Processing","Orders ORD-8001 and ORD-8002 processed simultaneously caused duplicate fulfillment. Need idempotency key fix.",2024-01-17T12:30:00Z
