@@ -89,6 +89,22 @@ class EmailOut(BaseModel):
     _serialize_received_at = field_serializer("received_at", when_used="json")(_serialize_utc)
 
 
+class EmailTicketOut(EmailOut):
+    """An email with the SLA and status of the ticket thread it belongs to."""
+
+    ticket_subject: str
+    category: Category
+    urgency: Urgency
+    status: Status
+    assigned_team: Team
+    deadline: Optional[datetime] = None
+    seconds_left: Optional[int] = None
+    is_overdue: bool
+    is_escalated: bool
+
+    _serialize_deadline = field_serializer("deadline", when_used="json")(_serialize_utc)
+
+
 class IngestResult(BaseModel):
     outcome: str  # created, merged, duplicate
     ticket_id: int
@@ -101,6 +117,7 @@ class BulkResult(BaseModel):
     merged: int
     duplicates: int
     errors: List[str]
+    ticket_ids: List[int] = Field(default_factory=list)
 
 
 class TicketBase(BaseModel):
@@ -156,6 +173,45 @@ class SlaConfig(BaseModel):
     refund_hours: float = Field(default=24.0, gt=0, allow_inf_nan=False)
     inquiry_hours: float = Field(default=48.0, gt=0, allow_inf_nan=False)
     warning_percent: float = Field(default=25.0, gt=0, lt=100, allow_inf_nan=False)
+    senior_review_amount: float = Field(default=1000.0, gt=0, allow_inf_nan=False)
+
+
+class KeywordRoutingRule(BaseModel):
+    keywords: List[str] = Field(min_length=1)
+    team: Team
+    urgency: Optional[Urgency] = None
+
+    @model_validator(mode="after")
+    def require_nonempty_keywords(self):
+        if any(not keyword.strip() for keyword in self.keywords):
+            raise ValueError("Routing keywords cannot be empty")
+        if self.urgency not in (None, Urgency.critical):
+            raise ValueError("Keyword rules can optionally raise urgency to critical")
+        return self
+
+
+class AppSettings(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    category_routes: Dict[Category, Team] = Field(default_factory=lambda: {
+        Category.bug: Team.tech,
+        Category.refund: Team.finance,
+        Category.inquiry: Team.support,
+        Category.spam: Team.none,
+    })
+    keyword_rules: List[KeywordRoutingRule] = Field(default_factory=list)
+    subject_similarity_threshold: float = Field(default=85.0, ge=0, le=100, allow_inf_nan=False)
+    body_similarity_threshold: float = Field(default=70.0, ge=0, le=100, allow_inf_nan=False)
+    reopen_resolved_on_followup: bool = True
+    hide_spam_from_board: bool = False
+    auto_refresh_seconds: int = Field(default=15, ge=0, le=30)
+    auto_generate_reply_drafts: bool = False
+
+    @model_validator(mode="after")
+    def validate_refresh_interval(self):
+        if self.auto_refresh_seconds not in (0, 15, 30):
+            raise ValueError("Auto-refresh must be Off, 15, or 30 seconds")
+        return self
 
 
 class Metrics(BaseModel):
@@ -172,6 +228,8 @@ class Metrics(BaseModel):
 class HealthResponse(BaseModel):
     api: str
     ollama: bool
+    qwen_model: str = "qwen2.5:3b"
+    qwen_available: bool = False
 
 
 class ChatRequest(BaseModel):

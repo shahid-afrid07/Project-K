@@ -1,11 +1,24 @@
-# Python
+# Python runtime and tests
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 .pytest_cache/
 
-# Local database and generated classifier caches
+# Local data, secrets, and generated classifier cache
 *.db
+*.sqlite
+*.sqlite3
 *.joblib
 .env
+.env.*
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Local model downloads are large and are not source code
+local-ai/
+
+# Operating system files
+.DS_Store

@@ -222,5 +222,37 @@
     "subject": "Site down - production outage",
     "body": "Complete production outage since 2 hours ago. All users cannot access the platform. This is a critical emergency.",
     "hours_ago": 3
+  },
+  {
+    "sender_name": "Kai Brooks",
+    "sender_email": "kai.board-created@example.com",
+    "subject": "Please open a ticket for my missing invoice",
+    "body": "I cannot download the invoice for order ORD-5812. Please create a support ticket so I can track this request.",
+    "hours_ago": 7,
+    "status": "ticket_created"
+  },
+  {
+    "sender_name": "Maya Diaz",
+    "sender_email": "maya.board-created@example.com",
+    "subject": "Support ticket for delayed refund ORD-7710",
+    "body": "My refund is delayed. Please open a support ticket and send me the ticket reference.",
+    "hours_ago": 5,
+    "status": "ticket_created"
+  },
+  {
+    "sender_name": "Noah Bennett",
+    "sender_email": "noah.board-resolved@example.com",
+    "subject": "Refund received for order ORD-7701",
+    "body": "The refund has arrived in my account. Thank you for helping me resolve this request.",
+    "hours_ago": 40,
+    "status": "resolved"
+  },
+  {
+    "sender_name": "Riya Patel",
+    "sender_email": "riya.board-resolved@example.com",
+    "subject": "Resolved: I can log in again",
+    "body": "I can access my account now. Thanks for fixing the login issue; please close this ticket as resolved.",
+    "hours_ago": 32,
+    "status": "resolved"
   }
 ]

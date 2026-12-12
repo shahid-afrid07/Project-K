@@ -125,6 +125,22 @@ class SlaConfig(Base):
     )
 
 
+class AppSettings(Base):
+    __tablename__ = "app_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+    category_routes: Mapped[dict] = mapped_column(JSON, default=lambda: {
+        "bug": "tech", "refund": "finance", "inquiry": "support", "spam": "none"
+    })
+    keyword_rules: Mapped[list] = mapped_column(JSON, default=list)
+    subject_similarity_threshold: Mapped[float] = mapped_column(Float, default=85.0)
+    body_similarity_threshold: Mapped[float] = mapped_column(Float, default=70.0)
+    reopen_resolved_on_followup: Mapped[bool] = mapped_column(Boolean, default=True)
+    hide_spam_from_board: Mapped[bool] = mapped_column(Boolean, default=False)
+    auto_refresh_seconds: Mapped[int] = mapped_column(Integer, default=15)
+    auto_generate_reply_drafts: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 def get_engine(db_path: str = "sqlite:///./project_k.db"):
     from sqlalchemy import create_engine
     return create_engine(db_path, connect_args={"check_same_thread": False})

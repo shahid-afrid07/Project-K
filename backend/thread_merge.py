@@ -26,6 +26,9 @@ def find_or_create_ticket(
     requested_action: str,
     confidence: float = 0.0,
     reason_tags: Optional[List[str]] = None,
+    subject_similarity_threshold: float = 85.0,
+    body_similarity_threshold: float = 70.0,
+    reopen_resolved_on_followup: bool = True,
 ) -> tuple[Ticket, str]:
     """
     Apply 6 ordered rules to find existing ticket or create new one.
@@ -83,10 +86,13 @@ def find_or_create_ticket(
     # Get candidate tickets from same sender (not spam, not resolved unless reopened)
     candidates = []
     if sender_is_known:
-        candidates = db.query(Ticket).filter(
+        candidate_query = db.query(Ticket).filter(
             func.lower(func.trim(Ticket.sender_email)) == sender_key,
             Ticket.category != Category.spam,
-        ).all()
+        )
+        if not reopen_resolved_on_followup:
+            candidate_query = candidate_query.filter(Ticket.status != Status.resolved)
+        candidates = candidate_query.all()
 
     # Rule 2 is implicit - we only look at same sender
 
@@ -109,7 +115,7 @@ def find_or_create_ticket(
             continue
         ticket_clean_subject = _strip_thread_prefix(ticket.subject)
         subject_ratio = fuzz.ratio(clean_subject.lower(), ticket_clean_subject.lower())
-        if subject_ratio >= 85:
+        if subject_ratio >= subject_similarity_threshold:
             return merge_into_ticket(db, ticket, sender_name, sender_email, subject, body, received_at, urgency), "merged"
 
         # Check body similarity against first email in ticket
@@ -118,7 +124,7 @@ def find_or_create_ticket(
             first_email = db.query(Email).filter(Email.ticket_id == ticket.id).order_by(Email.received_at).first()
             if first_email:
                 body_ratio = fuzz.token_set_ratio(cleaned_body, _clean_body(first_email.body))
-                if body_ratio >= 70:
+                if body_ratio >= body_similarity_threshold:
                     return merge_into_ticket(db, ticket, sender_name, sender_email, subject, body, received_at, urgency), "merged"
 
     # Rule 5: Short follow-up + exactly 1 open ticket

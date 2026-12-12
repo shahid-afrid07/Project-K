@@ -3,16 +3,24 @@ from typing import List, Dict, Any
 from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
 from schemas import EmailInput, IngestResult, BulkResult
-from database import Email, Ticket
+from database import Email, Ticket, Status as DbStatus
 from triage import classify_email, extract_entities, compute_urgency, compute_sentiment, _raise_urgency
 from thread_merge import find_or_create_ticket
-from routing import assign_team, _extract_refund_amount
+from routing import apply_keyword_urgency, assign_team, _extract_refund_amount
 from sla import compute_deadline, check_sla_escalation
+from settings_store import get_app_settings
 
 
 def ingest_email(email_input: EmailInput, db: Session) -> IngestResult:
     try:
-        return _ingest_email(email_input, db)
+        result = _ingest_email(email_input, db)
+        settings = get_app_settings(db)
+        if result.outcome == "created" and settings.auto_generate_reply_drafts:
+            from ai import generate_reply_draft
+            ticket = db.get(Ticket, result.ticket_id)
+            if ticket:
+                generate_reply_draft(ticket, db)
+        return result
     except Exception:
         db.rollback()
         raise
@@ -43,12 +51,18 @@ def _ingest_email(email_input: EmailInput, db: Session) -> IngestResult:
     sentiment = compute_sentiment(f"{subject} {body}")
     urgency = compute_urgency(category, subject, body, sentiment)
     order_id, account_id, summary, requested_action = extract_entities(sender_email, subject, body)
+    settings = get_app_settings(db)
+    routing_text = f"{subject} {body}"
+    urgency = apply_keyword_urgency(routing_text, urgency, settings)
 
     # Thread/merge
     ticket, outcome = find_or_create_ticket(
         db, sender_email, sender_name, subject, body, received_at,
         category, urgency, sentiment, order_id, account_id,
-        summary, requested_action, confidence, reason_tags
+        summary, requested_action, confidence, reason_tags,
+        subject_similarity_threshold=settings.subject_similarity_threshold,
+        body_similarity_threshold=settings.body_similarity_threshold,
+        reopen_resolved_on_followup=settings.reopen_resolved_on_followup,
     )
 
     # Only new tickets receive initial routing. A follow-up must preserve the
@@ -62,6 +76,8 @@ def _ingest_email(email_input: EmailInput, db: Session) -> IngestResult:
             ticket.account_id,
             refund_amount=_extract_refund_amount(f"{subject} {body}"),
             sla=sla,
+            settings=settings,
+            text=routing_text,
         )
 
     # Compute from the first email. A merge may shorten the deadline (for
@@ -100,11 +116,11 @@ def bulk_upload(file, db: Session) -> BulkResult:
     results = BulkResult(processed=0, created=0, merged=0, duplicates=0, errors=[])
 
     try:
-        if filename.endswith(".csv"):
+        if filename.lower().endswith(".csv"):
             text = content.decode("utf-8")
             reader = csv.DictReader(StringIO(text))
             rows = list(reader)
-        elif filename.endswith(".json"):
+        elif filename.lower().endswith(".json"):
             rows = json.loads(content.decode("utf-8"))
         else:
             results.errors.append("Unsupported file format. Use CSV or JSON.")
@@ -121,6 +137,7 @@ def bulk_upload(file, db: Session) -> BulkResult:
                     received_at=_normalize_received_at(row.get("received_at")) if row.get("received_at") else None,
                 )
                 result = ingest_email(email_input, db)
+                results.ticket_ids.append(result.ticket_id)
                 if result.outcome == "created":
                     results.created += 1
                 elif result.outcome == "merged":
@@ -163,6 +180,7 @@ def load_sample_inbox(db: Session) -> BulkResult:
         received_at = now - timedelta(hours=offset_hours)
 
         try:
+            requested_status = DbStatus(email["status"]) if email.get("status") else None
             email_input = EmailInput(
                 sender_name=email.get("sender_name"),
                 sender_email=email.get("sender_email"),
@@ -171,6 +189,12 @@ def load_sample_inbox(db: Session) -> BulkResult:
                 received_at=received_at,
             )
             result = ingest_email(email_input, db)
+            results.ticket_ids.append(result.ticket_id)
+            if requested_status is not None:
+                ticket = db.get(Ticket, result.ticket_id)
+                if ticket:
+                    ticket.status = requested_status
+                    db.commit()
             if result.outcome == "created":
                 results.created += 1
             elif result.outcome == "merged":

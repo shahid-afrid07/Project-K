@@ -2,13 +2,18 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Optional, List
-from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Query
+import csv
+import io
+import json
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
 
 from database import get_engine, init_db, get_session, Ticket, Email, SlaConfig
 from schemas import (
     EmailInput,
+    EmailTicketOut,
     IngestResult,
     BulkResult,
     TicketBase,
@@ -21,6 +26,7 @@ from schemas import (
     ChatRequest,
     ChatResponse,
     RecurringIssue,
+    AppSettings as AppSettingsSchema,
     Category,
     Urgency,
     Sentiment,
@@ -32,13 +38,15 @@ from schemas import (
 from ingest import ingest_email, bulk_upload, load_sample_inbox
 from triage import classify_email, extract_entities
 from thread_merge import find_or_create_ticket, merge_into_ticket
-from sla import compute_deadline, check_sla_escalation, recalculate_all_sla
-from routing import assign_team
+from sla import compute_deadline, check_sla_escalation
+from routing import assign_team, reroute_open_tickets
+from settings_store import get_app_settings
 from ai import (
     generate_reply_draft,
     run_suggestion,
     chat_about_tickets,
     find_related_emails,
+    OLLAMA_MODEL,
 )
 
 engine = get_engine()
@@ -87,13 +95,17 @@ app.add_middleware(
 def health():
     """Check the API and the local model."""
     ollama_ok = False
+    qwen_available = False
     try:
         import requests
         resp = requests.get("http://localhost:11434/api/tags", timeout=2)
         ollama_ok = resp.status_code == 200
+        if ollama_ok:
+            models = resp.json().get("models", [])
+            qwen_available = any(model.get("name", "").split(":latest")[0] == OLLAMA_MODEL for model in models)
     except Exception:
         pass
-    return HealthResponse(api="ok", ollama=ollama_ok)
+    return HealthResponse(api="ok", ollama=ollama_ok, qwen_model=OLLAMA_MODEL, qwen_available=qwen_available)
 
 
 # ---------- Ingestion ----------
@@ -123,6 +135,52 @@ def upload_file(file: UploadFile = File(...), db: Session = Depends(get_db)):
 def load_sample(db: Session = Depends(get_db)):
     """Load the sample inbox."""
     return load_sample_inbox(db)
+
+
+@app.get("/api/emails", response_model=List[EmailTicketOut], tags=["ingestion"])
+def list_emails(
+    open_only: bool = Query(False),
+    overdue: Optional[bool] = Query(None),
+    near_breach: bool = Query(False),
+    duplicates_only: bool = Query(False),
+    db: Session = Depends(get_db),
+):
+    """List email messages with the SLA details of their parent ticket."""
+    check_sla_escalation(db)
+    query = db.query(Email, Ticket).join(Ticket, Email.ticket_id == Ticket.id)
+
+    if open_only:
+        query = query.filter(Ticket.status != Status.resolved)
+    if overdue is not None:
+        query = query.filter(Ticket.is_overdue == overdue)
+    if near_breach:
+        query = query.filter(Ticket.is_escalated.is_(True), Ticket.is_overdue.is_(False))
+    if duplicates_only:
+        query = query.filter(Email.is_duplicate.is_(True))
+
+    rows = query.order_by(Email.received_at.desc(), Email.id.desc()).all()
+    return [
+        {
+            "id": email.id,
+            "ticket_id": ticket.id,
+            "sender_name": email.sender_name,
+            "sender_email": email.sender_email,
+            "subject": email.subject,
+            "body": email.body,
+            "received_at": email.received_at,
+            "is_duplicate": email.is_duplicate,
+            "ticket_subject": ticket.subject,
+            "category": ticket.category,
+            "urgency": ticket.urgency,
+            "status": ticket.status,
+            "assigned_team": ticket.assigned_team,
+            "deadline": ticket.deadline,
+            "seconds_left": ticket.seconds_left,
+            "is_overdue": ticket.is_overdue,
+            "is_escalated": ticket.is_escalated,
+        }
+        for email, ticket in rows
+    ]
 
 
 # ---------- Tickets ----------
@@ -165,6 +223,35 @@ def list_tickets(
     return tickets
 
 
+@app.get("/api/tickets/export", tags=["tickets"])
+def export_tickets(format: str = Query(..., pattern="^(csv|json)$"), db: Session = Depends(get_db)):
+    """Download tickets and their email threads as CSV or JSON."""
+    check_sla_escalation(db)
+    tickets = db.query(Ticket).order_by(Ticket.id).all()
+    records = [TicketDetail.model_validate(ticket).model_dump(mode="json") for ticket in tickets]
+    if format == "json":
+        return Response(
+            content=json.dumps(records, ensure_ascii=False),
+            media_type="application/json",
+            headers={"Content-Disposition": "attachment; filename=triaged-tickets.json"},
+        )
+
+    output = io.StringIO()
+    fields = ["id", "sender_name", "sender_email", "subject", "category", "urgency", "assigned_team", "status", "deadline", "email_count", "emails"]
+    writer = csv.DictWriter(output, fieldnames=fields)
+    writer.writeheader()
+    for record in records:
+        writer.writerow({
+            field: json.dumps(record["emails"], ensure_ascii=False) if field == "emails" else record.get(field)
+            for field in fields
+        })
+    return Response(
+        content=output.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=triaged-tickets.csv"},
+    )
+
+
 @app.get("/api/tickets/{ticket_id}", response_model=TicketDetail, tags=["tickets"])
 def get_ticket(ticket_id: int, db: Session = Depends(get_db)):
     """One ticket with its full email thread."""
@@ -173,6 +260,15 @@ def get_ticket(ticket_id: int, db: Session = Depends(get_db)):
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket not found")
     return ticket
+
+
+@app.post("/api/demo/reset-inbox", tags=["system"])
+def reset_inbox(db: Session = Depends(get_db)):
+    """Remove ticket and email data while retaining SLA and application settings."""
+    email_count = db.query(Email).delete(synchronize_session=False)
+    ticket_count = db.query(Ticket).delete(synchronize_session=False)
+    db.commit()
+    return {"deleted_tickets": ticket_count, "deleted_emails": email_count}
 
 
 @app.patch("/api/tickets/{ticket_id}", response_model=TicketBase, tags=["tickets"])
@@ -195,6 +291,7 @@ def update_ticket(ticket_id: int, update: TicketUpdate, db: Session = Depends(ge
 
     category_changed = update.category is not None and update.category != ticket.category
     urgency_changed = update.urgency is not None and update.urgency != ticket.urgency
+    settings = get_app_settings(db) if category_changed else None
 
     if update.status:
         ticket.status = update.status
@@ -209,7 +306,7 @@ def update_ticket(ticket_id: int, update: TicketUpdate, db: Session = Depends(ge
 
     # Category/urgency edits can affect both routing and the SLA deadline.
     if category_changed or urgency_changed:
-        from routing import assign_team, _extract_refund_amount
+        from routing import apply_keyword_urgency, assign_team, _extract_refund_amount
         from sla import compute_deadline
         from database import SlaConfig
 
@@ -222,7 +319,10 @@ def update_ticket(ticket_id: int, update: TicketUpdate, db: Session = Depends(ge
                 ticket.account_id,
                 refund_amount=_extract_refund_amount(thread_text),
                 sla=sla,
+                settings=settings,
+                text=thread_text,
             )
+            ticket.urgency = apply_keyword_urgency(thread_text, ticket.urgency, settings)
 
         if ticket.category == Category.spam:
             ticket.deadline = None
@@ -298,14 +398,35 @@ def update_sla(config: SlaConfigSchema, db: Session = Depends(get_db)):
     sla.refund_hours = config.refund_hours
     sla.inquiry_hours = config.inquiry_hours
     sla.warning_percent = config.warning_percent
+    sla.senior_review_amount = config.senior_review_amount
 
     db.commit()
     db.refresh(sla)
 
-    # Recalculate deadlines for all open tickets
-    recalculate_all_sla(db)
+    settings = get_app_settings(db)
+    reroute_open_tickets(db, sla, settings)
 
     return sla
+
+
+@app.get("/api/settings", response_model=AppSettingsSchema, tags=["system"])
+def get_settings(db: Session = Depends(get_db)):
+    """Read routing, threading, board, and AI settings."""
+    return get_app_settings(db)
+
+
+@app.put("/api/settings", response_model=AppSettingsSchema, tags=["system"])
+def update_settings(config: AppSettingsSchema, db: Session = Depends(get_db)):
+    """Save application settings and apply routing/SLA changes to open tickets."""
+    settings = get_app_settings(db)
+    values = config.model_dump(mode="json")
+    for key, value in values.items():
+        setattr(settings, key, value)
+    db.commit()
+    db.refresh(settings)
+    sla = db.query(SlaConfig).first()
+    reroute_open_tickets(db, sla, settings)
+    return settings
 
 
 # ---------- Analytics ----------

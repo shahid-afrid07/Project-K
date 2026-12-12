@@ -9,3 +9,4 @@ rapidfuzz==3.14.7
 vaderSentiment==3.3.2
 requests==2.34.2
 httpx==0.28.1
+llama-cpp-python==0.3.38
