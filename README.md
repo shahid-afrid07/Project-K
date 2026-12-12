@@ -1,27 +1,13 @@
 # Project K
 
-Smart Email Triage and Action Board for HackIgnite 1.0, PS01.
+Smart Email Triage and Action Board
 
-Project K helps support teams organize incoming emails into prioritized tickets and track response deadlines.
+## Features
 
-## What you can do
-
-- Paste emails or import a CSV/JSON inbox
-- Categorize issues and view urgency and sentiment
-- Keep follow-up emails together and block duplicates
-- Track ticket status and response deadlines
-- Generate reply drafts
-
-## Run the backend
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-```
-
-Open the interactive API docs at [http://localhost:8000/docs](http://localhost:8000/docs).
-
-The API contract is in `openapi.yaml`. See `AI_INSTRUCTIONS.md` for project requirements.
+- Add emails by pasting or importing CSV/JSON files
+- View email categories, urgency, and customer sentiment
+- Review prioritized tickets with issue summaries and key details
+- Group follow-up emails and prevent duplicate tickets
+- Track ticket ownership, status, response deadlines, and escalations
+- Generate reply drafts and get issue summaries and next-step suggestions
+- View inbox metrics and recurring issues
