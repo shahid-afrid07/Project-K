@@ -1,0 +1,226 @@
+[
+  {
+    "sender_name": "Asha Patel",
+    "sender_email": "asha@example.com",
+    "subject": "Charged twice for ORD-4521",
+    "body": "I was charged twice for order ORD-4521. Please refund the duplicate charge of $89.99. This is urgent as I need the funds back.",
+    "hours_ago": 96
+  },
+  {
+    "sender_name": "Marcus Chen",
+    "sender_email": "marcus@example.com",
+    "subject": "Site down - cannot log in",
+    "body": "Our entire team cannot log in since this morning. Site appears to be down for all users. This is critical - we have a deadline today.",
+    "hours_ago": 93
+  },
+  {
+    "sender_name": "Sarah Johnson",
+    "sender_email": "sarah@example.com",
+    "subject": "Question about API rate limits",
+    "body": "Hi, I'm wondering what the API rate limits are for the premium tier. Could you point me to the documentation?",
+    "hours_ago": 90
+  },
+  {
+    "sender_name": "James Wilson",
+    "sender_email": "james@example.com",
+    "subject": "Refund request for ACC-789",
+    "body": "I'd like to request a refund for my subscription account ACC-789. I was charged $299 but didn't use the service. Please process this refund.",
+    "hours_ago": 87
+  },
+  {
+    "sender_name": "Asha Patel",
+    "sender_email": "asha@example.com",
+    "subject": "Re: Charged twice for ORD-4521",
+    "body": "Any update on this? Still waiting for the refund.",
+    "hours_ago": 84
+  },
+  {
+    "sender_name": "Priya Sharma",
+    "sender_email": "priya@example.com",
+    "subject": "Bug: Export feature broken",
+    "body": "The CSV export feature is throwing a 500 error when I try to export more than 1000 rows. This is blocking our reporting.",
+    "hours_ago": 81
+  },
+  {
+    "sender_name": "David Kim",
+    "sender_email": "david@example.com",
+    "subject": "Special offer - 50% off!",
+    "body": "Congratulations! You've won a special 50% discount on our premium plan. Click here to claim your prize now!",
+    "hours_ago": 78
+  },
+  {
+    "sender_name": "Robert Brown",
+    "sender_email": "robert@example.com",
+    "subject": "Cannot log in after password reset",
+    "body": "I reset my password but still cannot log in. The login page says invalid credentials even with the new password.",
+    "hours_ago": 75
+  },
+  {
+    "sender_name": "Lisa Wang",
+    "sender_email": "lisa@example.com",
+    "subject": "Security breach in user data",
+    "body": "We detected unauthorized access to user data. This is a security breach affecting multiple accounts.",
+    "hours_ago": 72
+  },
+  {
+    "sender_name": "Michael Chen",
+    "sender_email": "michael@example.com",
+    "subject": "Refund for order no. 7890",
+    "body": "I need a refund for order no. 7890. The product was never delivered.",
+    "hours_ago": 69
+  },
+  {
+    "sender_name": "Emma Davis",
+    "sender_email": "emma@example.com",
+    "subject": "How to enable two-factor authentication?",
+    "body": "I want to enable 2FA on my account. Can you guide me through the process?",
+    "hours_ago": 66
+  },
+  {
+    "sender_name": "Alex Turner",
+    "sender_email": "alex@example.com",
+    "subject": "Production database down",
+    "body": "The production database is down. All users are affected. We need this fixed immediately.",
+    "hours_ago": 63
+  },
+  {
+    "sender_name": "Nina Patel",
+    "sender_email": "nina@example.com",
+    "subject": "Account ACC789 charged incorrectly",
+    "body": "My account ACC789 was charged $199 instead of $99. Please refund the difference.",
+    "hours_ago": 60
+  },
+  {
+    "sender_name": "Chris Lee",
+    "sender_email": "chris@example.com",
+    "subject": "API documentation missing auth section",
+    "body": "The API docs are missing the authentication section. Where can I find info on API keys?",
+    "hours_ago": 57
+  },
+  {
+    "sender_name": "Sam Wilson",
+    "sender_email": "sam@example.com",
+    "subject": "Free gift card worth $500",
+    "body": "Congratulations! You've won a $500 gift card. Click here to claim your reward now!",
+    "hours_ago": 54
+  },
+  {
+    "sender_name": "Jordan Kim",
+    "sender_email": "jordan@example.com",
+    "subject": "Re: Site down - cannot log in",
+    "body": "Still experiencing issues. Any ETA on the fix?",
+    "hours_ago": 51
+  },
+  {
+    "sender_name": "Taylor Swift",
+    "sender_email": "taylor@example.com",
+    "subject": "Bug in payment gateway",
+    "body": "Critical bug in payment gateway causing failed transactions. Revenue impact is significant.",
+    "hours_ago": 48
+  },
+  {
+    "sender_name": "Casey Jones",
+    "sender_email": "casey@example.com",
+    "subject": "Data export missing records",
+    "body": "The data export for last month is missing records from Dec 1-15. Need this for audit.",
+    "hours_ago": 45
+  },
+  {
+    "sender_name": "Riley Brooks",
+    "sender_email": "riley@example.com",
+    "subject": "Refund for service not delivered",
+    "body": "I paid for premium support but never received the service. Requesting full refund.",
+    "hours_ago": 42
+  },
+  {
+    "sender_name": "Avery Clark",
+    "sender_email": "avery@example.com",
+    "subject": "Charged for canceled trial",
+    "body": "I canceled my trial before it ended but was still charged $49. Please refund.",
+    "hours_ago": 39
+  },
+  {
+    "sender_name": "Quinn Adams",
+    "sender_email": "quinn@example.com",
+    "subject": "What is max file upload size?",
+    "body": "What is the maximum file size for uploads? Getting errors with 50MB files.",
+    "hours_ago": 36
+  },
+  {
+    "sender_name": "Morgan Taylor",
+    "sender_email": "morgan@example.com",
+    "subject": "Can I use custom SMTP server?",
+    "body": "I want to configure a custom SMTP server for outgoing emails. Is this supported?",
+    "hours_ago": 33
+  },
+  {
+    "sender_name": "Dakota Reed",
+    "sender_email": "dakota@example.com",
+    "subject": "Investment alert: Bitcoin to $100k",
+    "body": "Exclusive investment opportunity! Bitcoin predicted to hit $100k. Act now!",
+    "hours_ago": 30
+  },
+  {
+    "sender_name": "Skyler Moore",
+    "sender_email": "skylar@example.com",
+    "subject": "Cannot access admin panel",
+    "body": "After the latest update, I cannot access the admin panel. Getting 403 forbidden.",
+    "hours_ago": 27
+  },
+  {
+    "sender_name": "Peyton Hall",
+    "sender_email": "peyton@example.com",
+    "subject": "Re: Refund request for ACC-789",
+    "body": "Following up on my refund request. Any update?",
+    "hours_ago": 24
+  },
+  {
+    "sender_name": "Reese Cook",
+    "sender_email": "reese@example.com",
+    "subject": "Phishing: Update password immediately",
+    "body": "Security alert! Update your password immediately to avoid account suspension. Click here.",
+    "hours_ago": 21
+  },
+  {
+    "sender_name": "Rowan Bell",
+    "sender_email": "rowan@example.com",
+    "subject": "Double charged for order ORD-999",
+    "body": "I was double charged for order ORD-999. Amount $149.99 charged twice. Need refund.",
+    "hours_ago": 18
+  },
+  {
+    "sender_name": "Sage Price",
+    "sender_email": "sage@example.com",
+    "subject": "Subscription renewed without notification",
+    "body": "My subscription auto-renewed without any notification. I want to cancel and get a refund.",
+    "hours_ago": 15
+  },
+  {
+    "sender_name": "Asha Patel",
+    "sender_email": "asha@example.com",
+    "subject": "Charged twice for ORD-4521",
+    "body": "I was charged twice for order ORD-4521. Please refund the duplicate charge of $89.99. This is urgent as I need the funds back.",
+    "hours_ago": 12
+  },
+  {
+    "sender_name": "Blake Ward",
+    "sender_email": "blake@example.com",
+    "subject": "How to migrate from v1 to v2 API?",
+    "body": "We're using v1 API and want to migrate to v2. Is there a migration guide available?",
+    "hours_ago": 9
+  },
+  {
+    "sender_name": "Cameron Scott",
+    "sender_email": "cameron@example.com",
+    "subject": "Congratulations! You are our winner",
+    "body": "You have been selected as our lucky winner! Claim your prize worth $1000 now!",
+    "hours_ago": 6
+  },
+  {
+    "sender_name": "Drew Murphy",
+    "sender_email": "drew@example.com",
+    "subject": "Site down - production outage",
+    "body": "Complete production outage since 2 hours ago. All users cannot access the platform. This is a critical emergency.",
+    "hours_ago": 3
+  }
+]

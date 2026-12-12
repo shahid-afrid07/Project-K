@@ -1,0 +1,129 @@
+text,category
+Customer email: Login page crashes after sign in. The application is broken and shows an error every time I try this.,bug
+Customer email: CSV export returns a 500 error. This stopped working after the latest update and blocks my team.,bug
+Customer email: Dashboard freezes when opening reports. Please investigate this technical issue; the service keeps crashing.,bug
+Customer email: API requests time out. The request fails with an exception and never completes.,bug
+Customer email: Cannot log in after password reset. Users are unable to access the feature and need a fix.,bug
+Customer email: Security breach exposed account data. We see a timeout in production and cannot finish our work.,bug
+"Customer email: Application shows a blank screen. The page hangs, then returns an unexpected server error.",bug
+Customer email: File upload fails with an error. This defect is reproducible and affects our normal workflow.,bug
+Support request: Login page crashes after sign in. This stopped working after the latest update and blocks my team.,bug
+Support request: CSV export returns a 500 error. Please investigate this technical issue; the service keeps crashing.,bug
+Support request: Dashboard freezes when opening reports. The request fails with an exception and never completes.,bug
+Support request: API requests time out. Users are unable to access the feature and need a fix.,bug
+Support request: Cannot log in after password reset. We see a timeout in production and cannot finish our work.,bug
+"Support request: Security breach exposed account data. The page hangs, then returns an unexpected server error.",bug
+Support request: Application shows a blank screen. This defect is reproducible and affects our normal workflow.,bug
+Support request: File upload fails with an error. The application is broken and shows an error every time I try this.,bug
+Message received: Login page crashes after sign in. Please investigate this technical issue; the service keeps crashing.,bug
+Message received: CSV export returns a 500 error. The request fails with an exception and never completes.,bug
+Message received: Dashboard freezes when opening reports. Users are unable to access the feature and need a fix.,bug
+Message received: API requests time out. We see a timeout in production and cannot finish our work.,bug
+"Message received: Cannot log in after password reset. The page hangs, then returns an unexpected server error.",bug
+Message received: Security breach exposed account data. This defect is reproducible and affects our normal workflow.,bug
+Message received: Application shows a blank screen. The application is broken and shows an error every time I try this.,bug
+Message received: File upload fails with an error. This stopped working after the latest update and blocks my team.,bug
+"Hello, Login page crashes after sign in. The request fails with an exception and never completes.",bug
+"Hello, CSV export returns a 500 error. Users are unable to access the feature and need a fix.",bug
+"Hello, Dashboard freezes when opening reports. We see a timeout in production and cannot finish our work.",bug
+"Hello, API requests time out. The page hangs, then returns an unexpected server error.",bug
+"Hello, Cannot log in after password reset. This defect is reproducible and affects our normal workflow.",bug
+"Hello, Security breach exposed account data. The application is broken and shows an error every time I try this.",bug
+"Hello, Application shows a blank screen. This stopped working after the latest update and blocks my team.",bug
+"Hello, File upload fails with an error. Please investigate this technical issue; the service keeps crashing.",bug
+Customer email: Please refund my last payment. I am asking for a refund because I paid for a service I did not receive.,refund
+Customer email: I was charged twice for my order. The payment was deducted twice; please return the extra charge.,refund
+Customer email: Refund for a canceled subscription. I canceled before renewal and would like my money back.,refund
+"Customer email: Payment taken but order failed. The order did not complete, but my card was charged.",refund
+Customer email: Requesting money back for returned item. I returned the product and need the payment refunded.,refund
+Customer email: Unexpected renewal charge. Please review this billing issue and reimburse the amount.,refund
+Customer email: Incorrect amount charged to my account. My statement shows an unauthorized charge for this account.,refund
+Customer email: Refund has not arrived yet. I have waited several days and still have not received the refund.,refund
+Support request: Please refund my last payment. The payment was deducted twice; please return the extra charge.,refund
+Support request: I was charged twice for my order. I canceled before renewal and would like my money back.,refund
+"Support request: Refund for a canceled subscription. The order did not complete, but my card was charged.",refund
+Support request: Payment taken but order failed. I returned the product and need the payment refunded.,refund
+Support request: Requesting money back for returned item. Please review this billing issue and reimburse the amount.,refund
+Support request: Unexpected renewal charge. My statement shows an unauthorized charge for this account.,refund
+Support request: Incorrect amount charged to my account. I have waited several days and still have not received the refund.,refund
+Support request: Refund has not arrived yet. I am asking for a refund because I paid for a service I did not receive.,refund
+Message received: Please refund my last payment. I canceled before renewal and would like my money back.,refund
+"Message received: I was charged twice for my order. The order did not complete, but my card was charged.",refund
+Message received: Refund for a canceled subscription. I returned the product and need the payment refunded.,refund
+Message received: Payment taken but order failed. Please review this billing issue and reimburse the amount.,refund
+Message received: Requesting money back for returned item. My statement shows an unauthorized charge for this account.,refund
+Message received: Unexpected renewal charge. I have waited several days and still have not received the refund.,refund
+Message received: Incorrect amount charged to my account. I am asking for a refund because I paid for a service I did not receive.,refund
+Message received: Refund has not arrived yet. The payment was deducted twice; please return the extra charge.,refund
+"Hello, Please refund my last payment. The order did not complete, but my card was charged.",refund
+"Hello, I was charged twice for my order. I returned the product and need the payment refunded.",refund
+"Hello, Refund for a canceled subscription. Please review this billing issue and reimburse the amount.",refund
+"Hello, Payment taken but order failed. My statement shows an unauthorized charge for this account.",refund
+"Hello, Requesting money back for returned item. I have waited several days and still have not received the refund.",refund
+"Hello, Unexpected renewal charge. I am asking for a refund because I paid for a service I did not receive.",refund
+"Hello, Incorrect amount charged to my account. The payment was deducted twice; please return the extra charge.",refund
+"Hello, Refund has not arrived yet. I canceled before renewal and would like my money back.",refund
+Customer email: How do I change my password?. Could you explain how this feature works and point me to instructions?,inquiry
+Customer email: Question about API rate limits. I would like more information before choosing a plan.,inquiry
+Customer email: Where can I find the user guide?. Please clarify the steps required to configure this option.,inquiry
+Customer email: Can you explain the billing cycle?. I am wondering whether this is available on the standard plan.,inquiry
+Customer email: What file formats are supported?. Can you answer a question about the service settings?,inquiry
+Customer email: Need information about my account. Where should I look for details about this process?,inquiry
+Customer email: When will the next update be available?. Please guide me through the normal setup procedure.,inquiry
+Customer email: How can I contact support?. I need to know which options are available for my account.,inquiry
+Support request: How do I change my password?. I would like more information before choosing a plan.,inquiry
+Support request: Question about API rate limits. Please clarify the steps required to configure this option.,inquiry
+Support request: Where can I find the user guide?. I am wondering whether this is available on the standard plan.,inquiry
+Support request: Can you explain the billing cycle?. Can you answer a question about the service settings?,inquiry
+Support request: What file formats are supported?. Where should I look for details about this process?,inquiry
+Support request: Need information about my account. Please guide me through the normal setup procedure.,inquiry
+Support request: When will the next update be available?. I need to know which options are available for my account.,inquiry
+Support request: How can I contact support?. Could you explain how this feature works and point me to instructions?,inquiry
+Message received: How do I change my password?. Please clarify the steps required to configure this option.,inquiry
+Message received: Question about API rate limits. I am wondering whether this is available on the standard plan.,inquiry
+Message received: Where can I find the user guide?. Can you answer a question about the service settings?,inquiry
+Message received: Can you explain the billing cycle?. Where should I look for details about this process?,inquiry
+Message received: What file formats are supported?. Please guide me through the normal setup procedure.,inquiry
+Message received: Need information about my account. I need to know which options are available for my account.,inquiry
+Message received: When will the next update be available?. Could you explain how this feature works and point me to instructions?,inquiry
+Message received: How can I contact support?. I would like more information before choosing a plan.,inquiry
+"Hello, How do I change my password?. I am wondering whether this is available on the standard plan.",inquiry
+"Hello, Question about API rate limits. Can you answer a question about the service settings?",inquiry
+"Hello, Where can I find the user guide?. Where should I look for details about this process?",inquiry
+"Hello, Can you explain the billing cycle?. Please guide me through the normal setup procedure.",inquiry
+"Hello, What file formats are supported?. I need to know which options are available for my account.",inquiry
+"Hello, Need information about my account. Could you explain how this feature works and point me to instructions?",inquiry
+"Hello, When will the next update be available?. I would like more information before choosing a plan.",inquiry
+"Hello, How can I contact support?. Please clarify the steps required to configure this option.",inquiry
+Customer email: You won a free prize today. Click here now to claim your free prize before this limited offer ends.,spam
+"Customer email: Limited time offer buy now. Congratulations, you have won a reward; buy now to unlock the deal.",spam
+Customer email: Congratulations claim your reward. This promotional message advertises a special discount for everyone.,spam
+Customer email: Exclusive casino bonus offer. Unsubscribe from this unsolicited newsletter and casino promotion.,spam
+Customer email: Special discount just for you. Act immediately to receive free gifts in this marketing offer.,spam
+Customer email: Click here to claim free money. You are the lucky winner; click here to claim your prize today.,spam
+Customer email: Marketing newsletter and promotion. Exclusive sale announcement with a limited time offer and free bonus.,spam
+Customer email: Winner selected for gift card. Claim this unexpected reward now; no purchase details are required.,spam
+"Support request: You won a free prize today. Congratulations, you have won a reward; buy now to unlock the deal.",spam
+Support request: Limited time offer buy now. This promotional message advertises a special discount for everyone.,spam
+Support request: Congratulations claim your reward. Unsubscribe from this unsolicited newsletter and casino promotion.,spam
+Support request: Exclusive casino bonus offer. Act immediately to receive free gifts in this marketing offer.,spam
+Support request: Special discount just for you. You are the lucky winner; click here to claim your prize today.,spam
+Support request: Click here to claim free money. Exclusive sale announcement with a limited time offer and free bonus.,spam
+Support request: Marketing newsletter and promotion. Claim this unexpected reward now; no purchase details are required.,spam
+Support request: Winner selected for gift card. Click here now to claim your free prize before this limited offer ends.,spam
+Message received: You won a free prize today. This promotional message advertises a special discount for everyone.,spam
+Message received: Limited time offer buy now. Unsubscribe from this unsolicited newsletter and casino promotion.,spam
+Message received: Congratulations claim your reward. Act immediately to receive free gifts in this marketing offer.,spam
+Message received: Exclusive casino bonus offer. You are the lucky winner; click here to claim your prize today.,spam
+Message received: Special discount just for you. Exclusive sale announcement with a limited time offer and free bonus.,spam
+Message received: Click here to claim free money. Claim this unexpected reward now; no purchase details are required.,spam
+Message received: Marketing newsletter and promotion. Click here now to claim your free prize before this limited offer ends.,spam
+"Message received: Winner selected for gift card. Congratulations, you have won a reward; buy now to unlock the deal.",spam
+"Hello, You won a free prize today. Unsubscribe from this unsolicited newsletter and casino promotion.",spam
+"Hello, Limited time offer buy now. Act immediately to receive free gifts in this marketing offer.",spam
+"Hello, Congratulations claim your reward. You are the lucky winner; click here to claim your prize today.",spam
+"Hello, Exclusive casino bonus offer. Exclusive sale announcement with a limited time offer and free bonus.",spam
+"Hello, Special discount just for you. Claim this unexpected reward now; no purchase details are required.",spam
+"Hello, Click here to claim free money. Click here now to claim your free prize before this limited offer ends.",spam
+"Hello, Marketing newsletter and promotion. Congratulations, you have won a reward; buy now to unlock the deal.",spam
+"Hello, Winner selected for gift card. This promotional message advertises a special discount for everyone.",spam
