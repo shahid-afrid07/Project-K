@@ -60,8 +60,6 @@ export function Dashboard({ onSelectMetric, onFilterByUrgency, onFilterByCategor
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 30000);
-    return () => clearInterval(interval);
   }, []);
 
   const categoryData = useMemo(() =>

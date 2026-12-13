@@ -9,12 +9,18 @@ import api from './api';
 
 function App() {
   const [activeView, setActiveView] = useState('board');
+  const [visitedViews, setVisitedViews] = useState(() => new Set(['board']));
   const [apiConnected, setApiConnected] = useState(null);
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [showChat, setShowChat] = useState(false);
   const [chatTicketId, setChatTicketId] = useState(null);
   const [boardFilters, setBoardFilters] = useState({});
   const [selectedMetric, setSelectedMetric] = useState('total_tickets');
+
+  const navigateTo = useCallback((view) => {
+    setVisitedViews((current) => current.has(view) ? current : new Set([...current, view]));
+    setActiveView(view);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -55,31 +61,31 @@ function App() {
   const handleCloseChat = useCallback(() => {
     setShowChat(false);
     setChatTicketId(null);
-    setActiveView('board');
-  }, []);
+    navigateTo('board');
+  }, [navigateTo]);
 
   const handleFilterByUrgency = useCallback((urgency) => {
     setBoardFilters(prev => ({ ...prev, urgency }));
-    setActiveView('board');
-  }, []);
+    navigateTo('board');
+  }, [navigateTo]);
 
   const handleFilterByCategory = useCallback((category) => {
     setBoardFilters(prev => ({ ...prev, category }));
-    setActiveView('board');
-  }, []);
+    navigateTo('board');
+  }, [navigateTo]);
 
   const handleFilterByStatus = useCallback((status) => {
     setBoardFilters(prev => ({ ...prev, status }));
-    setActiveView('board');
-  }, []);
+    navigateTo('board');
+  }, [navigateTo]);
 
   const handleSelectMetric = useCallback((metric) => {
     setSelectedMetric(metric);
-    setActiveView('metric_details');
-  }, []);
+    navigateTo('metric_details');
+  }, [navigateTo]);
 
-  const renderContent = () => {
-    switch (activeView) {
+  const renderContent = (view) => {
+    switch (view) {
       case 'dashboard':
         return (
           <Dashboard
@@ -110,7 +116,7 @@ function App() {
         return <MetricEmailView
           key={selectedMetric}
           metric={selectedMetric}
-          onBack={() => setActiveView('dashboard')}
+          onBack={() => navigateTo('dashboard')}
           onOpenTicket={handleOpenTicket}
         />;
       default:
@@ -119,7 +125,7 @@ function App() {
   };
 
   return (
-    <Layout activeTab={activeView} onNavigate={setActiveView}>
+    <Layout activeTab={activeView} onNavigate={navigateTo}>
       <div className="h-screen flex flex-col">
         <header className="h-16 px-6 border-b border-border bg-surface/80 backdrop-blur-sm sticky top-0 z-10 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -140,7 +146,11 @@ function App() {
         </header>
 
         <main className="flex-1 min-h-0 overflow-hidden">
-          {renderContent()}
+          {Array.from(visitedViews, (view) => (
+            <div key={view} className={activeView === view ? 'h-full' : 'hidden'}>
+              {renderContent(view)}
+            </div>
+          ))}
         </main>
       </div>
 

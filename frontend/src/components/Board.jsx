@@ -41,6 +41,11 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
     search: '',
     ...initialFilters,
   }));
+  useEffect(() => {
+    if (Object.keys(initialFilters).length) {
+      setFilters((current) => ({ ...current, ...initialFilters }));
+    }
+  }, [initialFilters]);
   const [pendingFilters, setPendingFilters] = useState(null);
   const [showIngest, setShowIngest] = useState(false);
   const [fetchError, setFetchError] = useState('');
@@ -156,23 +161,22 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
   }, []);
 
   const fetchBoardSettings = useCallback(async () => {
-    let active = true;
     try {
-      const { data } = await api.getBoardSettings();
-      if (active) setBoardSettings(data);
+      const { data } = await api.getSettings();
+      setBoardSettings(data);
     } catch {
-      if (active) setBoardSettings(null);
+      setBoardSettings(null);
     }
-    return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    (async () => {
-      await fetchTickets(filters);
-      await fetchDuplicates();
-      await fetchBoardSettings();
-    })();
-  }, [fetchTickets, fetchDuplicates, fetchBoardSettings, filters]);
+    fetchTickets(filters);
+  }, [fetchTickets, filters]);
+
+  useEffect(() => {
+    fetchDuplicates();
+    fetchBoardSettings();
+  }, [fetchDuplicates, fetchBoardSettings]);
 
   useEffect(() => {
     if (!boardSettings?.auto_refresh_seconds || boardSettings.auto_refresh_seconds < 5) return;
