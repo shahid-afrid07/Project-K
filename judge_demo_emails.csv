@@ -1,0 +1,14 @@
+sender_name,sender_email,subject,body,received_at
+Ari Patel,ari.patel@example.test,Cannot log in after password reset,I cannot log in after resetting my password. The reset link returns an error and our team is blocked from accessing the account.,2026-12-13T00:29:22Z
+Jordan Lee,jordan.lee@example.test,Critical security breach on my account,I noticed a security breach: sign-ins from an unknown device and a changed recovery email. Please secure my account immediately.,2026-12-13T00:59:22Z
+Morgan Chen,morgan.chen@example.test,Dashboard filter overlaps date label,"The filter button overlaps the date label on my laptop screen. I can still use the filter, but the layout is confusing.",2026-12-12T23:29:22Z
+Sam Rivera,sam.rivera@example.test,Refund request for order ORD-7812,Please refund the $48.50 duplicate charge for order ORD-7812. I only placed one order.,2026-12-12T22:29:22Z
+Taylor Brooks,taylor.brooks@example.test,"Refund request for $1,250 order ORD-9320","Please review a $1,250 refund for order ORD-9320. The shipment never arrived, and I have already contacted the carrier.",2026-12-13T01:29:22Z
+Casey Morgan,casey.morgan@example.test,Question about changing notification settings,How can I turn off weekly product updates while keeping security alerts enabled?,2026-12-13T01:59:22Z
+Promo Example,promo@example.test,You won a free gift card — claim now,Congratulations! Click here to claim your free gift card and prize today. This is a sample message for spam filtering.,2026-12-13T02:17:22Z
+Riley Adams,riley.adams@example.test,Production export has been failing for two days,Our scheduled exports have failed for two days with a server error. The finance team cannot complete its monthly close. Please investigate.,2026-12-10T22:29:22Z
+Ari Patel,ari.patel@example.test,Re: Cannot log in after password reset,"Following up on my login problem. The reset link still fails, and I remain unable to access the account.",2026-12-13T02:14:22Z
+Ari Patel,ari.patel@example.test,Cannot log in after password reset,I cannot log in after resetting my password. The reset link returns an error and our team is blocked from accessing the account.,2026-12-13T02:23:22Z
+Jamie Park,jamie.park@example.test,Order ORD-7813 was charged twice,I see two charges for order ORD-7813. Please check the payment and refund the extra charge if confirmed.,2026-12-12T21:29:22Z
+Devon Wright,devon.wright@example.test,How do I download my invoice?,Could you point me to the page where I can download an invoice for my latest purchase?,2026-12-13T02:11:22Z
+Skylar James,skylar.james@example.test,Small typo on account settings page,The account settings page has a typo in the heading. All settings still work; this is a minor issue.,2026-12-12T20:29:22Z

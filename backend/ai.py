@@ -1,5 +1,5 @@
 """Local AI integration: reply draft, suggestions, chat, related emails.
-Uses local GGUF model via llama-cpp-python, falls back to Ollama, then to static fallback."""
+Prefers Ollama, falls back to the local GGUF model, then static responses."""
 from typing import List, Optional
 from datetime import datetime, timezone
 from sqlalchemy.orm import Session
@@ -81,7 +81,7 @@ def _call_local_model(prompt: str, system: str = SYSTEM_PROMPT) -> Optional[str]
 
         output = model(
             full_prompt,
-            max_tokens=200,
+            max_tokens=128,
             temperature=0.3,
             stop=["<|im_end|>", "<|im_start|>"],
             echo=False,
@@ -104,7 +104,7 @@ def _call_ollama(prompt: str, system: str = SYSTEM_PROMPT) -> Optional[str]:
             "prompt": prompt,
             "system": system,
             "stream": False,
-            "options": {"temperature": 0.3, "num_predict": 200},
+            "options": {"temperature": 0.3, "num_predict": 128},
         }
         resp = requests.post(OLLAMA_URL, json=payload, timeout=30)
         if resp.status_code == 200:
@@ -116,16 +116,16 @@ def _call_ollama(prompt: str, system: str = SYSTEM_PROMPT) -> Optional[str]:
 
 def _generate_text(prompt: str, system: str = SYSTEM_PROMPT) -> tuple[Optional[str], bool]:
     """
-    Generate text using local model first, then Ollama, then fallback.
+    Generate text using Ollama first, then the local model, then fallback.
     Returns (text, used_fallback).
     """
-    # Try local model first
-    result = _call_local_model(prompt, system)
+    # Prefer native Ollama; it can use the Mac's hardware acceleration.
+    result = _call_ollama(prompt, system)
     if result:
         return result, False
 
-    # Try Ollama as fallback
-    result = _call_ollama(prompt, system)
+    # Keep the bundled GGUF model as a fallback when Ollama is unavailable.
+    result = _call_local_model(prompt, system)
     if result:
         return result, False
 
