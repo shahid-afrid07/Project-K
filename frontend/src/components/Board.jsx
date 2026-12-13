@@ -61,6 +61,12 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
     try {
       setLoading(true);
       const response = await api.listTickets(filterSet);
+      if (!Array.isArray(response.data)) {
+        setTickets([]);
+        setFilteredTickets([]);
+        setFetchError('The tickets API returned an invalid response. Check the backend connection.');
+        return;
+      }
       setTickets(response.data);
       setFilteredTickets(response.data);
       setFetchError('');
@@ -141,7 +147,7 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
     try {
       setDuplicatesLoading(true);
       const response = await api.listEmails({ duplicates_only: true, limit: 100 });
-      setDuplicates(response.data);
+      setDuplicates(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Failed to fetch duplicates:', error);
     } finally {
