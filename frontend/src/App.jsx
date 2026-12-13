@@ -46,14 +46,20 @@ function App() {
         }
       }
     };
+    const markOffline = () => {
+      wasConnectedRef.current = false;
+      setApiConnected(false);
+    };
 
     checkApi();
     const interval = setInterval(checkApi, 15000);
     window.addEventListener('online', checkApi);
+    window.addEventListener('offline', markOffline);
     return () => {
       active = false;
       clearInterval(interval);
       window.removeEventListener('online', checkApi);
+      window.removeEventListener('offline', markOffline);
     };
   }, []);
 
