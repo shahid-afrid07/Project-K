@@ -179,6 +179,17 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
   }, [fetchDuplicates, fetchBoardSettings]);
 
   useEffect(() => {
+    const refreshAfterReconnect = (event) => {
+      if (event.detail?.view !== 'board') return;
+      fetchTickets(filters);
+      fetchDuplicates();
+      fetchBoardSettings();
+    };
+    window.addEventListener('projectk:reconnected', refreshAfterReconnect);
+    return () => window.removeEventListener('projectk:reconnected', refreshAfterReconnect);
+  }, [fetchTickets, fetchDuplicates, fetchBoardSettings, filters]);
+
+  useEffect(() => {
     if (!boardSettings?.auto_refresh_seconds || boardSettings.auto_refresh_seconds < 5) return;
     const seconds = boardSettings.auto_refresh_seconds;
     const interval = setInterval(() => {

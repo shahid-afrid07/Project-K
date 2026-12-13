@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Mail, ExternalLink } from 'lucide-react';
 import api from '../api';
 import { formatDate, formatRelativeTime } from '../lib/utils';
@@ -21,20 +21,27 @@ export function MetricEmailView({ metric, onBack, onOpenTicket }) {
   const [error, setError] = useState('');
   const config = METRICS[metric] || METRICS.total_tickets;
 
-  useEffect(() => {
-    let active = true;
-    api.listEmails(config.params)
-      .then(({ data }) => {
-        if (active) setEmails(data);
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.response?.data?.detail || 'Could not load email details.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => { active = false; };
+  const fetchEmails = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
+      const { data } = await api.listEmails(config.params);
+      setEmails(data);
+    } catch (requestError) {
+      setError(requestError.response?.data?.detail || 'Could not load email details.');
+    } finally {
+      setLoading(false);
+    }
   }, [config]);
+
+  useEffect(() => {
+    fetchEmails();
+    const refreshAfterReconnect = (event) => {
+      if (event.detail?.view === 'metric_details') fetchEmails();
+    };
+    window.addEventListener('projectk:reconnected', refreshAfterReconnect);
+    return () => window.removeEventListener('projectk:reconnected', refreshAfterReconnect);
+  }, [fetchEmails]);
 
   const ticketCount = new Set(emails.map((email) => email.ticket_id)).size;
 

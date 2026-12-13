@@ -215,7 +215,7 @@ export function Chat({ ticketId, onClose }) {
   const inputRef = useRef(null);
   const containerRef = useRef(null);
 
-  const fetchSystemStats = async () => {
+  const fetchSystemStats = useCallback(async () => {
     try {
       const [metricsRes, healthRes] = await Promise.all([
         api.getMetrics(),
@@ -228,7 +228,7 @@ export function Chat({ ticketId, onClose }) {
     } catch {
       // Silently fail
     }
-  };
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -240,7 +240,12 @@ export function Chat({ ticketId, onClose }) {
 
   useEffect(() => {
     fetchSystemStats();
-  }, []);
+    const refreshAfterReconnect = (event) => {
+      if (event.detail?.view === 'chat') fetchSystemStats();
+    };
+    window.addEventListener('projectk:reconnected', refreshAfterReconnect);
+    return () => window.removeEventListener('projectk:reconnected', refreshAfterReconnect);
+  }, [fetchSystemStats]);
 
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 60000);

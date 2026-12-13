@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Layout } from './components/Layout';
 import { Board } from './components/Board';
 import { Dashboard } from './components/Dashboard';
@@ -9,6 +9,8 @@ import api from './api';
 
 function App() {
   const [activeView, setActiveView] = useState('board');
+  const activeViewRef = useRef(activeView);
+  const wasConnectedRef = useRef(null);
   const [visitedViews, setVisitedViews] = useState(() => new Set(['board']));
   const [apiConnected, setApiConnected] = useState(null);
   const [selectedTicket, setSelectedTicket] = useState(null);
@@ -19,6 +21,7 @@ function App() {
 
   const navigateTo = useCallback((view) => {
     setVisitedViews((current) => current.has(view) ? current : new Set([...current, view]));
+    activeViewRef.current = view;
     setActiveView(view);
   }, []);
 
@@ -27,17 +30,30 @@ function App() {
     const checkApi = async () => {
       try {
         await api.health();
-        if (active) setApiConnected(true);
+        if (active) {
+          if (wasConnectedRef.current === false) {
+            window.dispatchEvent(new CustomEvent('projectk:reconnected', {
+              detail: { view: activeViewRef.current },
+            }));
+          }
+          wasConnectedRef.current = true;
+          setApiConnected(true);
+        }
       } catch {
-        if (active) setApiConnected(false);
+        if (active) {
+          wasConnectedRef.current = false;
+          setApiConnected(false);
+        }
       }
     };
 
     checkApi();
     const interval = setInterval(checkApi, 15000);
+    window.addEventListener('online', checkApi);
     return () => {
       active = false;
       clearInterval(interval);
+      window.removeEventListener('online', checkApi);
     };
   }, []);
 

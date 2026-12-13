@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LabelList } from 'recharts';
 import { Card, CardContent } from './ui/Card';
 import { MetricCard } from './MetricCard';
@@ -42,25 +42,30 @@ export function Dashboard({ onSelectMetric, onFilterByUrgency, onFilterByCategor
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const [metricsRes, recurringRes] = await Promise.all([
-          api.getMetrics(),
-          api.getRecurringIssues(),
-        ]);
-        setMetrics(metricsRes.data);
-        setRecurring(recurringRes.data || []);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const [metricsRes, recurringRes] = await Promise.all([
+        api.getMetrics(),
+        api.getRecurringIssues(),
+      ]);
+      setMetrics(metricsRes.data);
+      setRecurring(recurringRes.data || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchData();
+    const refreshAfterReconnect = (event) => {
+      if (event.detail?.view === 'dashboard') fetchData();
+    };
+    window.addEventListener('projectk:reconnected', refreshAfterReconnect);
+    return () => window.removeEventListener('projectk:reconnected', refreshAfterReconnect);
+  }, [fetchData]);
 
   const categoryData = useMemo(() =>
     metrics?.by_category
