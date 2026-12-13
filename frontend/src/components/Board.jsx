@@ -179,8 +179,7 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
   }, [fetchDuplicates, fetchBoardSettings]);
 
   useEffect(() => {
-    const refreshAfterReconnect = (event) => {
-      if (event.detail?.view !== 'board') return;
+    const refreshAfterReconnect = () => {
       fetchTickets(filters);
       fetchDuplicates();
       fetchBoardSettings();

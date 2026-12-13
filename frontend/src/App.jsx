@@ -9,7 +9,6 @@ import api from './api';
 
 function App() {
   const [activeView, setActiveView] = useState('board');
-  const activeViewRef = useRef(activeView);
   const wasConnectedRef = useRef(null);
   const [visitedViews, setVisitedViews] = useState(() => new Set(['board']));
   const [apiConnected, setApiConnected] = useState(null);
@@ -21,7 +20,6 @@ function App() {
 
   const navigateTo = useCallback((view) => {
     setVisitedViews((current) => current.has(view) ? current : new Set([...current, view]));
-    activeViewRef.current = view;
     setActiveView(view);
   }, []);
 
@@ -32,9 +30,7 @@ function App() {
         await api.health();
         if (active) {
           if (wasConnectedRef.current === false) {
-            window.dispatchEvent(new CustomEvent('projectk:reconnected', {
-              detail: { view: activeViewRef.current },
-            }));
+            window.dispatchEvent(new Event('projectk:reconnected'));
           }
           wasConnectedRef.current = true;
           setApiConnected(true);

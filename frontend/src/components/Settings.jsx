@@ -93,9 +93,7 @@ export function SettingsPage() {
     (async () => {
       await refreshHealth();
     })();
-    const refreshAfterReconnect = (event) => {
-      if (event.detail?.view === 'settings') refreshHealth();
-    };
+    const refreshAfterReconnect = () => refreshHealth();
     window.addEventListener('projectk:reconnected', refreshAfterReconnect);
     return () => window.removeEventListener('projectk:reconnected', refreshAfterReconnect);
   }, []);

@@ -240,9 +240,7 @@ export function Chat({ ticketId, onClose }) {
 
   useEffect(() => {
     fetchSystemStats();
-    const refreshAfterReconnect = (event) => {
-      if (event.detail?.view === 'chat') fetchSystemStats();
-    };
+    const refreshAfterReconnect = () => fetchSystemStats();
     window.addEventListener('projectk:reconnected', refreshAfterReconnect);
     return () => window.removeEventListener('projectk:reconnected', refreshAfterReconnect);
   }, [fetchSystemStats]);

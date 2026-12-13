@@ -36,9 +36,7 @@ export function MetricEmailView({ metric, onBack, onOpenTicket }) {
 
   useEffect(() => {
     fetchEmails();
-    const refreshAfterReconnect = (event) => {
-      if (event.detail?.view === 'metric_details') fetchEmails();
-    };
+    const refreshAfterReconnect = () => fetchEmails();
     window.addEventListener('projectk:reconnected', refreshAfterReconnect);
     return () => window.removeEventListener('projectk:reconnected', refreshAfterReconnect);
   }, [fetchEmails]);

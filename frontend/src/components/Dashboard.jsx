@@ -60,9 +60,7 @@ export function Dashboard({ onSelectMetric, onFilterByUrgency, onFilterByCategor
 
   useEffect(() => {
     fetchData();
-    const refreshAfterReconnect = (event) => {
-      if (event.detail?.view === 'dashboard') fetchData();
-    };
+    const refreshAfterReconnect = () => fetchData();
     window.addEventListener('projectk:reconnected', refreshAfterReconnect);
     return () => window.removeEventListener('projectk:reconnected', refreshAfterReconnect);
   }, [fetchData]);
