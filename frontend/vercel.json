@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://projectk.sbs/api/:path*"
+      "destination": "https://api.projectk.sbs/api/:path*"
     },
     {
       "source": "/(.*)",
