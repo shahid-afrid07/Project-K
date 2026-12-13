@@ -127,3 +127,15 @@ Message received: Marketing newsletter and promotion. Click here now to claim yo
 "Hello, Click here to claim free money. Click here now to claim your free prize before this limited offer ends.",spam
 "Hello, Marketing newsletter and promotion. Congratulations, you have won a reward; buy now to unlock the deal.",spam
 "Hello, Winner selected for gift card. This promotional message advertises a special discount for everyone.",spam
+Critical Bug: Payment Gateway Down. Payment gateway is completely down. Customers cannot complete purchases. URGENT!,bug
+Production Outage: Database Connection Failed. All services failing. URGENT HELP NEEDED!,bug
+Site Down: API Gateway Unavailable. All external integrations failing. Production down!,bug
+Security Breach: Unauthorized Access Detected. User data potentially exposed. CRITICAL!,bug
+Data Loss: Backup System Failed. Last 4 hours of customer data unrecoverable.,bug
+Payment Fraud Attack: Automated attack draining accounts. Need immediate fraud rules deployment.,bug
+"Email System Down: No transactional emails sending. Password resets, confirmations broken.",bug
+Search Index Corrupt: All search returning empty. Core product feature unusable.,bug
+Auth Service Outage: No users can login. Complete platform inaccessible.,bug
+Mobile App Crash: 100% crash rate on iOS 17.4. App Store reviews tanking.,bug
+Critical: Payment Processing Offline. All transactions failing. Revenue impact.,bug
+Outage: Database Connection Pool Exhausted. All services returning 503.,bug

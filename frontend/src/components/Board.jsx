@@ -8,7 +8,6 @@ import { IngestPanel } from './IngestPanel';
 import api from '../api';
 
 const STATUSES = ['new', 'draft_ready', 'ticket_created', 'resolved'];
-
 const STATUS_LABELS = {
   new: 'New',
   draft_ready: 'Draft Ready',
@@ -47,6 +46,9 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
   const [fetchError, setFetchError] = useState('');
   const [boardSettings, setBoardSettings] = useState(null);
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
+  const [activeView, setActiveView] = useState('board');
+  const [duplicates, setDuplicates] = useState([]);
+  const [duplicatesLoading, setDuplicatesLoading] = useState(false);
 
   // Drag & Drop state
   const [draggedTicketId, setDraggedTicketId] = useState(null);
@@ -98,22 +100,16 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
 
     if (!ticketId || !targetStatus) return;
 
-    // Find the ticket to get current status
     const ticket = tickets.find(t => t.id === parseInt(ticketId));
     if (!ticket || ticket.status === targetStatus) return;
 
     try {
-      // Optimistic update
       setTickets(prev => prev.map(t => t.id === parseInt(ticketId) ? { ...t, status: targetStatus } : t));
       setFilteredTickets(prev => prev.map(t => t.id === parseInt(ticketId) ? { ...t, status: targetStatus } : t));
 
-      // API call to update status
       await api.updateTicket(parseInt(ticketId), { status: targetStatus });
-
-      // Refresh to get updated data
       await fetchTickets(filters);
     } catch (err) {
-      // Rollback on error
       setTickets(prev => prev.map(t => t.id === parseInt(ticketId) ? { ...t, status: ticket.status } : t));
       setFilteredTickets(prev => prev.map(t => t.id === parseInt(ticketId) ? { ...t, status: ticket.status } : t));
       setFetchError('Failed to move ticket. Please try again.');
@@ -123,7 +119,6 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Ctrl+K or / to focus search
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -132,12 +127,9 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
-      // 1/2/3 for tab switching (handled by parent Layout)
-      // Esc to close modals
       if (e.key === 'Escape') {
         setShowIngest(false);
         setFilterPanelOpen(false);
-        // Also close ticket drawer if open - parent handles this
       }
     };
 
@@ -145,38 +137,58 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  useEffect(() => {
+  const fetchDuplicates = useCallback(async () => {
+    try {
+      setDuplicatesLoading(true);
+      const response = await api.listEmails({ duplicates_only: true, limit: 100 });
+      setDuplicates(response.data);
+    } catch (error) {
+      console.error('Failed to fetch duplicates:', error);
+    } finally {
+      setDuplicatesLoading(false);
+    }
+  }, []);
+
+  const fetchBoardSettings = useCallback(async () => {
     let active = true;
-    api.getSettings()
-      .then(({ data }) => { if (active) setBoardSettings(data); })
-      .catch(() => { if (active) setBoardSettings(null); });
+    try {
+      const { data } = await api.getBoardSettings();
+      if (active) setBoardSettings(data);
+    } catch {
+      if (active) setBoardSettings(null);
+    }
     return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    // Use async IIFE to avoid sync setState in effect warning
     (async () => {
       await fetchTickets(filters);
+      await fetchDuplicates();
+      await fetchBoardSettings();
     })();
-    const seconds = boardSettings?.auto_refresh_seconds ?? 15;
-    if (seconds === 0) return undefined;
-    const interval = setInterval(() => fetchTickets(filters), seconds * 1000);
+  }, [fetchTickets, fetchDuplicates, fetchBoardSettings, filters]);
+
+  useEffect(() => {
+    if (!boardSettings?.auto_refresh_seconds || boardSettings.auto_refresh_seconds < 5) return;
+    const seconds = boardSettings.auto_refresh_seconds;
+    const interval = setInterval(() => {
+      fetchTickets(filters);
+      fetchDuplicates();
+    }, seconds * 1000);
     return () => clearInterval(interval);
-  }, [fetchTickets, filters, boardSettings?.auto_refresh_seconds]);
+  }, [fetchTickets, fetchDuplicates, filters, boardSettings?.auto_refresh_seconds]);
 
   const handleFilterChange = (key, value) => {
-    setPendingFilters((prev) => ({ ...prev, [key]: value }));
+    setPendingFilters(prev => ({ ...(prev || filters), [key]: value }));
   };
 
   const handleSearch = (value) => {
-    handleFilterChange('search', value);
+    setFilters(prev => ({ ...prev, search: value }));
   };
 
   const applyFilters = () => {
-    if (pendingFilters) {
-      setFilters((prev) => ({ ...prev, ...pendingFilters }));
-      setPendingFilters(null);
-    }
+    setFilters(pendingFilters || filters);
+    setPendingFilters(null);
     setFilterPanelOpen(false);
   };
 
@@ -198,7 +210,6 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
 
   const displayFilters = pendingFilters || filters;
 
-  // Apply search filter locally for instant feedback
   const applySearchFilter = useCallback((ticketList, searchTerm) => {
     if (!searchTerm) return ticketList;
     const search = searchTerm.toLowerCase();
@@ -242,9 +253,41 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
             </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-text">Board</h1>
-            <p className="text-xs text-text-muted">Kanban workflow · {boardTicketCount} tickets</p>
+            <h1 className="text-xl font-bold text-text">{activeView === 'board' ? 'Board' : 'Duplicate Blocked'}</h1>
+            <p className="text-xs text-text-muted">
+              {activeView === 'board'
+                ? `Kanban workflow · {boardTicketCount} tickets`
+                : `Blocked duplicates · {duplicates.length} emails`
+              }
+            </p>
           </div>
+        </div>
+
+        {/* View Tabs */}
+        <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl self-center sm:self-auto">
+          <Button
+            variant={activeView === 'board' ? 'primary' : 'ghost'}
+            size="sm"
+            onClick={() => setActiveView('board')}
+            className="rounded-lg"
+          >
+            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2m10 0h2a2 2 0 012 2v10a2 2 0 01-2 2h-2m-10 0H5a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2m-4 0V7" />
+            </svg>
+            Board
+          </Button>
+          <Button
+            variant={activeView === 'duplicates' ? 'primary' : 'ghost'}
+            size="sm"
+            onClick={() => setActiveView('duplicates')}
+            className="rounded-lg flex items-center gap-1"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Duplicate Blocked
+            {duplicates.length > 0 && <span className="px-2 py-0.5 text-xs bg-red-500 text-white rounded-full">{duplicates.length}</span>}
+          </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -252,6 +295,7 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
           <div className="relative flex-1 sm:w-64 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-light" />
             <input
+              ref={searchInputRef}
               type="text"
               placeholder="Search tickets..."
               value={displayFilters.search}
@@ -391,8 +435,9 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
       <div className="flex-1 overflow-auto p-4">
         {fetchError && <p role="alert" className="mb-4 rounded-lg bg-danger-light p-3 text-sm text-danger">{fetchError}</p>}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 h-full min-h-[calc(100vh-200px)]">
-          {STATUSES.map((status) => (
+        {activeView === 'board' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 h-full min-h-[calc(100vh-200px)]">
+            {STATUSES.map((status) => (
             <div key={status} className="flex flex-col">
               {/* Column Header */}
               <div className={cn('px-4 py-3 rounded-t-2xl font-semibold text-sm', STATUS_COLORS[status], STATUS_TEXT_COLORS[status])}>
@@ -448,26 +493,99 @@ export function Board({ onOpenTicket, onOpenChat, initialFilters = {} }) {
                 )}
               </div>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Ingest Modal */}
-      {showIngest && (
-        <div
-          className="fixed inset-0 z-40 overflow-y-auto bg-black/40 p-4"
-          role="presentation"
-          onClick={() => setShowIngest(false)}
-        >
-          <div className="mx-auto mt-8 w-full max-w-2xl" onClick={(event) => event.stopPropagation()}>
-            <IngestPanel
-              onClose={() => setShowIngest(false)}
-              onSuccess={() => { fetchTickets(); }}
-              onOpenTicket={onOpenTicket}
-            />
+            ))}
           </div>
-        </div>
-      )}
+        )}
+
+        {activeView === 'duplicates' && (
+          <div className="flex-1 overflow-auto p-4">
+            {duplicatesLoading ? (
+              <div className="flex items-center justify-center h-full">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+              </div>
+            ) : duplicates.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-text-muted py-8">
+                <svg className="w-16 h-16 mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <p className="text-lg font-medium">No duplicate emails blocked</p>
+                <p className="text-sm">Duplicate emails will appear here when detected</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-text-muted mb-4">{duplicates.length} duplicate email(s) blocked by threading rules</p>
+                {duplicates.map((email) => (
+                  <div
+                    key={email.id}
+                    className="p-4 border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 rounded-xl"
+                  >
+                    <div className="flex items-start justify-between gap-4 mb-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                          <span className="font-medium text-text">{email.sender_name}</span>
+                          <span className="text-text-muted text-sm">{email.sender_email}</span>
+                          <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs font-medium rounded-full">
+                            Blocked as Duplicate
+                          </span>
+                          <span className="px-2 py-0.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs font-medium rounded-full capitalize">{email.category}</span>
+                        </div>
+                        <p className="font-medium text-text">{email.subject || '(no subject)'}</p>
+                      </div>
+                      <div className="text-right text-sm text-text-muted whitespace-nowrap">
+                        <p>{email.received_at ? new Date(email.received_at).toLocaleString() : 'Unknown time'}</p>
+                      </div>
+                    </div>
+                    <p className="text-text-muted text-sm line-clamp-2">{email.body}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-red-200 dark:border-red-800 pt-3 text-sm">
+                      <div>
+                        <p className="font-medium text-text">Original Ticket SLA deadline</p>
+                        <p className="text-text-muted">
+                          {email.deadline ? new Date(email.deadline).toLocaleString() : 'No SLA deadline'}
+                        </p>
+                      </div>
+                      {email.seconds_left !== null && email.seconds_left !== undefined && (
+                        <div className={cn('px-3 py-1 rounded-full text-xs font-mono',
+                          email.is_overdue ? 'bg-red-100 text-red-700' :
+                          email.is_escalated ? 'bg-yellow-100 text-yellow-700' :
+                          'bg-green-100 text-green-700'
+                        )}>
+                          {email.is_overdue ? 'OVERDUE' :
+                           email.is_escalated ? `Escalated (${Math.floor((email.seconds_left || 0) / 3600)}h)` :
+                           `${Math.floor((email.seconds_left || 0) / 3600)}h left`}
+                        </div>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onOpenTicket({ id: email.ticket_id })}
+                      >
+                        View Original Ticket
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Ingest Modal */}
+        {showIngest && (
+          <div
+            className="fixed inset-0 z-40 overflow-y-auto bg-black/40 p-4"
+            role="presentation"
+            onClick={() => setShowIngest(false)}
+          >
+            <div className="mx-auto mt-8 w-full max-w-2xl" onClick={(event) => event.stopPropagation()}>
+              <IngestPanel
+                onClose={() => setShowIngest(false)}
+                onSuccess={() => fetchTickets()}
+                onOpenTicket={onOpenTicket}
+              />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

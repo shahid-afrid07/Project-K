@@ -32,7 +32,7 @@ Database, ingestion, triage, threading, SLA, board and dashboard, then extras.
 - Raise one level for urgent words (urgent, immediately, ASAP, today).
 - Raise one level for angry sentiment.
 - Never go above critical. Spam stays low.
-- Sentiment from the VADER compound score: -0.4 or lower is angry, 0.4 or higher is happy, else neutral.
+- Use VADER compound score for polarity: 0.4 or higher is happy only with explicit positive language (such as “thank you,” “great,” or “appreciate”); -0.4 or lower is angry only with explicit frustration or anger language (such as “furious,” “unacceptable,” or “fed up”). Routine error reports and polite requests remain neutral.
 
 ### Extraction
 

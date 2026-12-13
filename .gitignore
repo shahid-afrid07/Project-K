@@ -19,6 +19,11 @@ frontend/dist/
 
 # Local model downloads are large and are not source code
 local-ai/
+backend/models/
+
+# Downloaded tunnel installer artifacts
+cloudflared.pkg
+cloudflared.tgz
 
 # Operating system files
 .DS_Store

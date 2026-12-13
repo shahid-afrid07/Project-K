@@ -48,6 +48,7 @@ from ai import (
     run_suggestion,
     chat_about_tickets,
     find_related_emails,
+    OLLAMA_BASE_URL,
     OLLAMA_MODEL,
 )
 from bulk_processor import (
@@ -104,7 +105,7 @@ def health():
     qwen_available = False
     try:
         import requests
-        resp = requests.get("http://localhost:11434/api/tags", timeout=2)
+        resp = requests.get(f"{OLLAMA_BASE_URL}/api/tags", timeout=2)
         ollama_ok = resp.status_code == 200
         if ollama_ok:
             models = resp.json().get("models", [])

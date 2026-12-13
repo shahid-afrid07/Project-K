@@ -1,0 +1,33 @@
+services:
+  backend:
+    build: ./backend
+    expose:
+      - "8000"
+    volumes:
+      - ./backend:/app
+      - ./backend/models:/app/models
+      - ./data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:///./data/tickets.db
+      - MODEL_PATH=/app/models/qwen2.5-3b-instruct-q4_k_m.gguf
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=https://projectk.sbs
+    restart: unless-stopped
+
+volumes:
+  data:

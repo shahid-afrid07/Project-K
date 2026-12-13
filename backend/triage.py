@@ -20,11 +20,15 @@ CATEGORY_KEYWORDS = {
         "fail", "failure", "exception", "traceback", "500", "404", "glitch",
         "defect", "malfunction", "doesn't work", "does not work", "stuck",
         "freeze", "hang", "slow", "lag", "timeout", "site down", "outage",
+        "rate limit", "rate limited", "429", "blocking", "critical", "down",
+        "production down", "unavailable", "not responding", "503", "502",
+        "gateway", "connection refused", "connection timeout",
     ],
     Category.refund: [
-        "refund", "charge", "charged", "billing", "payment", "money back",
+        "refund", "charge", "charged", "billing", "money back",
         "return", "cancel subscription", "dispute", "overcharged", "double charge",
         "charged twice", "unauthorized", "refund request", "reimburse",
+        "prorated", "reimbursement", "chargeback",
     ],
     Category.inquiry: [
         "question", "ask", "how to", "how do i", "where is", "when will",
@@ -216,30 +220,37 @@ def _raise_urgency(level: Urgency, steps: int = 1) -> Urgency:
 
 # ---- Sentiment ----
 
+ANGRY_PHRASES = (
+    "angry", "furious", "unacceptable", "terrible", "worst", "hate",
+    "frustrated", "frustrating", "disappointed", "ridiculous", "fed up",
+    "upset", "unacceptable service",
+)
+HAPPY_PHRASES = (
+    "thank", "great", "excellent", "happy", "love", "amazing",
+    "wonderful", "perfect", "appreciate", "pleased", "glad",
+)
+
 def compute_sentiment(text: str) -> Sentiment:
     """
-    VADER compound score:
-    - <= -0.4: angry
-    - >= 0.4: happy
-    - else: neutral
+    Use VADER polarity, with explicit anger language required for angry sentiment.
+    Routine negative issue reports should not be mistaken for customer anger.
     """
     try:
         from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
         analyzer = SentimentIntensityAnalyzer()
         score = analyzer.polarity_scores(text)["compound"]
-        if score <= -0.4:
+        has_anger_language = any(_contains_phrase(text, phrase) for phrase in ANGRY_PHRASES)
+        if score <= -0.4 and has_anger_language:
             return Sentiment.angry
-        elif score >= 0.4:
+        elif score >= 0.4 and any(_contains_phrase(text, phrase) for phrase in HAPPY_PHRASES):
             return Sentiment.happy
         return Sentiment.neutral
     except Exception:
         # Fallback: simple keyword check
         text_lower = text.lower()
-        angry_words = ["angry", "furious", "unacceptable", "terrible", "worst", "hate", "frustrated", "disappointed"]
-        happy_words = ["thank", "great", "excellent", "happy", "love", "amazing", "wonderful", "perfect"]
-        if any(w in text_lower for w in angry_words):
+        if any(_contains_phrase(text_lower, phrase) for phrase in ANGRY_PHRASES):
             return Sentiment.angry
-        if any(w in text_lower for w in happy_words):
+        if any(_contains_phrase(text_lower, phrase) for phrase in HAPPY_PHRASES):
             return Sentiment.happy
         return Sentiment.neutral
 

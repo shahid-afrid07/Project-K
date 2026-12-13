@@ -20,13 +20,17 @@ If the information is missing, say you do not know.
 Keep answers short and polite."""
 
 # Ollama config (fallback)
-OLLAMA_URL = "http://localhost:11434/api/generate"
+OLLAMA_BASE_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+OLLAMA_URL = f"{OLLAMA_BASE_URL}/api/generate"
 OLLAMA_MODEL = "qwen2.5:3b"
 
 # Local model path
-LOCAL_MODEL_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "local-ai", "blobs", "sha256-5ee4f07cdb9beadbbb293e85803c569b01bd37ed059d2715faa7bb405f31caa6",
+LOCAL_MODEL_PATH = os.getenv(
+    "MODEL_PATH",
+    os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "local-ai", "blobs", "sha256-5ee4f07cdb9beadbbb293e85803c569b01bd37ed059d2715faa7bb405f31caa6",
+    ),
 )
 
 # Global model instance (lazy loaded)
